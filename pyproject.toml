@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=69"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "tracebench"
+version = "0.1.0"
+description = "Open benchmark that measures whether AI developer tools actually fix broken code."
+readme = "README.md"
+license = { file = "LICENSE" }
+requires-python = ">=3.12"
+dependencies = [
+    "jinja2==3.1.6",
+]
+
+[project.optional-dependencies]
+dev = [
+    "pytest==9.0.2",
+]
+
+[project.scripts]
+tracebench = "tracebench.cli:main"
+
+[tool.setuptools.packages.find]
+include = ["tracebench*"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
