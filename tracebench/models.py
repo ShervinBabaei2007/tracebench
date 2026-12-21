@@ -35,11 +35,12 @@ class Result:
 
 @dataclass
 class Report:
+    # Required fields come first: dataclasses forbid defaults before them.
     dataset_version: str
     tool: str
     created_at: str         # ISO timestamp
-    results: list[Result] = field(default_factory=list)
-    pass_rate_by_class: dict = field(default_factory=dict)
     harness_version: str    # TraceBench version that produced this report
     isolation_level: str    # "level-0", "level-1", or "level-2"
+    results: list[Result] = field(default_factory=list)
+    pass_rate_by_class: dict = field(default_factory=dict)
     runs_per_task: int = 1  # 1 for deterministic runs, higher for nondeterministic tools
