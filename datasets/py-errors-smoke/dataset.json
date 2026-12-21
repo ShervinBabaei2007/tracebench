@@ -1,0 +1,55 @@
+{
+  "version": "py-errors-smoke",
+  "tasks": [
+    {
+      "task_id": "py-0001",
+      "language": "python",
+      "error_class": "nonetype",
+      "prompt": "The function `average(numbers)` must return the mean of a list of numbers, but it currently returns None. Fix the bug.",
+      "broken_code": "def average(numbers):\n    total = 0\n    for n in numbers:\n        total += n\n    total / len(numbers)\n",
+      "hidden_test_path": "hidden-tests/task-0001/test_fix.py",
+      "max_seconds": 30,
+      "notes": "The mean is computed but never returned, so callers receive None."
+    },
+    {
+      "task_id": "py-0002",
+      "language": "python",
+      "error_class": "nonetype",
+      "prompt": "The function `format_name(name)` must return the trimmed, title-cased name, or 'Anonymous' when the name is empty. It currently returns None for empty names. Fix the bug.",
+      "broken_code": "def format_name(name):\n    if name:\n        return name.strip().title()\n",
+      "hidden_test_path": "hidden-tests/task-0002/test_fix.py",
+      "max_seconds": 30,
+      "notes": "Empty input falls through the if-block and returns None."
+    },
+    {
+      "task_id": "py-0003",
+      "language": "python",
+      "error_class": "nonetype",
+      "prompt": "The function `city_of(address)` must return the city from an address dict, or 'unknown' when geo info is missing. It currently crashes when geo info is missing. Fix the bug.",
+      "broken_code": "def city_of(address):\n    geo = address.get(\"geo\")\n    return geo[\"city\"]\n",
+      "hidden_test_path": "hidden-tests/task-0003/test_fix.py",
+      "max_seconds": 30,
+      "notes": "Missing geo info yields None, and subscripting None raises."
+    },
+    {
+      "task_id": "py-0004",
+      "language": "python",
+      "error_class": "nonetype",
+      "prompt": "The function `clamp(value, low, high)` must return the value clamped into the range [low, high]. It currently returns None for in-range values. Fix the bug.",
+      "broken_code": "def clamp(value, low, high):\n    if value < low:\n        return low\n    if value > high:\n        return high\n",
+      "hidden_test_path": "hidden-tests/task-0004/test_fix.py",
+      "max_seconds": 30,
+      "notes": "In-range values fall off the end of the function without a return."
+    },
+    {
+      "task_id": "py-0005",
+      "language": "python",
+      "error_class": "off-by-one",
+      "prompt": "The function `total(numbers)` must return the sum of every number in the list. It currently skips the last element. Fix the bug.",
+      "broken_code": "def total(numbers):\n    result = 0\n    for i in range(len(numbers) - 1):\n        result += numbers[i]\n    return result\n",
+      "hidden_test_path": "hidden-tests/task-0005/test_fix.py",
+      "max_seconds": 30,
+      "notes": "The loop stops one element early, dropping the last value."
+    }
+  ]
+}
