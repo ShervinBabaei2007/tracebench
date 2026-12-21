@@ -47,10 +47,18 @@ The runner applies test-pass to every py-errors-v1 task (all are Python code tas
 
 ## Isolation and known limitations
 
-- Hidden tests and candidate fixes never run in the same process as TraceBench. Every execution is a subprocess with a timeout, a fresh temporary working directory, and no shell. This is Level 1 isolation, and every report records it.
-- Enforced (`tracebench/safety.py`): wall time per task = the task's `max_seconds` capped at 120s; memory 512 MB per run (`resource.setrlimit`); captured output capped at ~1 MB per task; refusal to run code importing dangerous modules (`os`, `sys`, `subprocess`, `socket`, and others) without an explicit `--unsafe` opt-in, documented as local-only.
-- Known gaps, stated honestly: the `truncated` flag is set on capped runs but not yet surfaced in report JSON (the report schema is fixed by the spec); the 2 GB total-run disk check is not implemented; the memory limit uses `preexec_fn`, which is safe for the serial runner but must be replaced before parallel `--workers` execution.
-- Plainly: Level 1 process isolation is a convenience boundary, not a security boundary. It cannot fully block network access, and a determined task could still attempt to touch files outside its working directory. Only Level 2 (containers) makes a containment claim, and only with the limits actually enforced.
+- Hidden tests and candidate fixes never run in the same process as TraceBench. Level 1 (default): every execution is a subprocess with a timeout, a fresh temporary working directory, and no shell. Level 2 (`--isolation 2`): execution runs in a Docker container with `--network=none`, a 512 MB memory cap, and a read-only work mount. Every report records its `isolation_level`.
+- Enforced (`tracebench/safety.py`): wall time per task = the task's `max_seconds` capped at 120s; memory 512 MB per run (a bootstrap runner script applies `resource.setrlimit` inside each child — thread-safe); captured output capped at ~1 MB per task; refusal to run code importing dangerous modules (`os`, `sys`, `subprocess`, `socket`, and others) without an explicit `--unsafe` opt-in, documented as local-only.
+- Known gaps, stated honestly: the `truncated` flag is set on capped runs but not yet surfaced in report JSON (the report schema is fixed by the spec). The 2 GB per-run disk check applies to report writes; total disk usage across all run artifacts is not measured yet.
+- Plainly: Level 1 process isolation is a convenience boundary, not a security boundary — it cannot fully block network access. Level 2 makes a containment claim (network off, memory-capped) but assumes the host Docker daemon itself is trustworthy.
+
+## Production hardening (Phase 5)
+
+- **Parallel execution:** `--workers N` (default 1, ThreadPoolExecutor) runs tasks in parallel; each worker gets its own isolated temp working directory inside the safety helpers, and progress lines print from the collecting thread so they never interleave. Verified: `--workers 4` produces identical per-task scores to serial (E2E test) and completes the 1000-task synthetic dataset.
+- **Multiple runs per task:** `--runs N` (minimum 1) repeats each task consecutively; every run's score is stored in the report and `runs_per_task` records the count. Deterministic tools default to 1 run (spec §6).
+- **Isolation levels:** Level 2 requires the `tracebench-runner` image — build it once with `docker build -t tracebench-runner -f docker/Dockerfile.runner .`; without Docker or the image the CLI refuses with build instructions.
+- **Run manifest:** every `tracebench run` writes `runs/<id>/manifest.json` (harness version, dataset, tool, isolation, workers, runs, judge-budget setting, start/end timestamps, Python version, platform) so a reader can reconstruct the run's conditions. `runs/` and `.judge-cache/` are gitignored.
+- **Release verification:** `python -m build` and `twine check` pass on the 0.1.0 artifacts. PyPI upload is pending owner credentials and authorization; the distribution Docker image is intentionally skipped per spec §25.
 
 ## Judge scorer (Phase 3 — implemented, dormant until calibrated)
 

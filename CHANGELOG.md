@@ -12,6 +12,12 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - `py-errors-smoke`: 5-task subset of py-errors-v1 for CI smoke runs.
 - Regression CI workflow (`.github/workflows/ci.yml`) with pass-rate diff checks.
 - Static leaderboard generator (`tracebench report --html ...`) per spec §24.
+- Parallel execution (`--workers`, ThreadPoolExecutor) with thread-safe memory limiting via a bootstrap runner script.
+- Multiple runs per task (`--runs`, minimum 1) with every run's score stored in the report.
+- `--isolation 2` container isolation (network off, memory-capped, read-only work mount) with `docker/Dockerfile.runner`.
+- Run manifests (`runs/<id>/manifest.json`, gitignored) capturing every run's conditions.
+- 2 GB per-run report disk-limit check.
+- Release tooling pinned in dev extras (`build`, `twine`); `python -m build` + `twine check` pass on 0.1.0 artifacts.
 
 ## [0.1.0] - 2026-12-21
 

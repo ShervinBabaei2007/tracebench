@@ -62,3 +62,21 @@ def test_unknown_dataset_exits_nonzero_with_options(tmp_path, monkeypatch, capsy
     (tmp_path / "datasets").mkdir()
     assert main(["run", "--tool", "baseline", "--dataset", "nope"]) == 2
     assert "Available datasets: none" in capsys.readouterr().err
+
+
+def test_workers_below_one_exits_nonzero_with_fix(capsys):
+    assert main(["run", "--tool", "baseline", "--dataset", "x", "--workers", "0"]) == 2
+    assert "--workers" in capsys.readouterr().err
+
+
+def test_runs_below_one_exits_nonzero_with_fix(capsys):
+    assert main(["run", "--tool", "baseline", "--dataset", "x", "--runs", "0"]) == 2
+    assert "--runs" in capsys.readouterr().err
+
+
+def test_isolation_two_without_docker_names_the_fix(monkeypatch, capsys):
+    monkeypatch.setattr("tracebench.safety.isolation_ready", lambda: False)
+    assert main(["run", "--tool", "baseline", "--dataset", "x", "--isolation", "2"]) == 2
+    err = capsys.readouterr().err
+    assert "docker build" in err
+    assert "--isolation 1" in err

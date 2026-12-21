@@ -29,15 +29,16 @@ for task_id, fix in FIXES.items():
 """
 
 
-def run_mini_dataset_cli(tmp_path, tool, stub_source):
+def run_mini_dataset_cli(tmp_path, tool, stub_source, extra_args=()):
     """Copy the mini-dataset fixture into tmp_path and run the real CLI there."""
     shutil.copytree(FIXTURE_DIR, tmp_path / "datasets" / "mini-dataset")
     stub_path = tmp_path / "stub.py"
     stub_path.write_text(stub_source)
     env = {**os.environ, "TRACEBENCH_TRACEBACK_CMD": f"{sys.executable} {stub_path}"}
+    command = [sys.executable, "-m", "tracebench.cli", "run", "--tool", tool,
+               "--dataset", "mini-dataset", *extra_args]
     return subprocess.run(
-        [sys.executable, "-m", "tracebench.cli", "run", "--tool", tool,
-         "--dataset", "mini-dataset"],
+        command,
         cwd=tmp_path,
         capture_output=True,
         text=True,
@@ -58,6 +59,8 @@ def test_happy_path_all_tasks_pass(tmp_path):
     report = read_report(tmp_path)
     assert all(result["passed"] for result in report["results"])
     assert set(report["pass_rate_by_class"].values()) == {1.0}
+    manifests = list((tmp_path / "runs").glob("*/manifest.json"))
+    assert len(manifests) == 1
 
 
 def test_mixed_results_match_expected_per_task_scores(tmp_path):
@@ -110,3 +113,21 @@ def test_determinism_two_identical_runs(tmp_path):
     )
     assert score_rows(report1) == score_rows(report2)
     assert report1["pass_rate_by_class"] == report2["pass_rate_by_class"]
+
+
+def test_workers_four_matches_serial_run(tmp_path):
+    serial_dir = tmp_path / "serial"
+    workers_dir = tmp_path / "workers"
+    serial = run_mini_dataset_cli(serial_dir, "traceback", MIXED_STUB)
+    parallel = run_mini_dataset_cli(
+        workers_dir, "traceback", MIXED_STUB, ("--workers", "4")
+    )
+    assert serial.returncode == 0 and parallel.returncode == 0
+    serial_report = json.loads(
+        (serial_dir / "reports" / "traceback-mini-dataset.json").read_text()
+    )
+    parallel_report = json.loads(
+        (workers_dir / "reports" / "traceback-mini-dataset.json").read_text()
+    )
+    assert score_rows(serial_report) == score_rows(parallel_report)
+    assert serial_report["pass_rate_by_class"] == parallel_report["pass_rate_by_class"]

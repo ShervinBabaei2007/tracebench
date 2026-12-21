@@ -165,3 +165,29 @@ def test_leaderboard_html_is_accessible_and_self_contained():
     assert '<th scope="col">' in html
     assert "<script" not in html
     assert "<link" not in html
+
+
+def test_pass_rates_handles_repeated_task_results():
+    dataset, results = make_dataset_and_results()
+    repeated = results + [Result(
+        task_id="py-0001", tool="stub", passed=False, score=0.0,
+        scorer_name="test_pass", seconds=0.1, output_excerpt="x",
+    )]
+    rates = pass_rates_by_class(dataset, repeated)
+    assert rates["logic"] == 0.5
+
+
+def test_build_report_records_runs_and_isolation():
+    dataset, results = make_dataset_and_results()
+    report = build_report(dataset, "stub", results,
+                          runs_per_task=3, isolation_level="level-2")
+    assert report.runs_per_task == 3
+    assert report.isolation_level == "level-2"
+
+
+def test_write_json_report_enforces_disk_limit(tmp_path, monkeypatch):
+    monkeypatch.setattr("tracebench.report.REPORT_DISK_LIMIT_BYTES", 10)
+    dataset, results = make_dataset_and_results()
+    report = build_report(dataset, "stub", results)
+    with pytest.raises(ReportError, match="disk limit"):
+        write_json_report(report, tmp_path / "big.json")

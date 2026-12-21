@@ -109,3 +109,24 @@ def test_output_excerpt_is_capped_at_500_chars(tmp_path):
     results = run_dataset(dataset, adapter, scorer)
     assert len(results[0].output_excerpt) == 500
     assert not results[0].passed
+
+
+def test_workers_run_matches_serial_results(tmp_path):
+    dataset = build_fixture(tmp_path)
+    adapter = StubAdapter({"py-0001": FIXED, "py-0002": FIXED})
+    scorer = partial(deterministic.test_pass, dataset_root=tmp_path)
+    serial = run_dataset(dataset, adapter, scorer, workers=1)
+    parallel = run_dataset(dataset, adapter, scorer, workers=2)
+    key = lambda result: (result.task_id, result.passed, result.score)
+    assert [key(result) for result in serial] == [key(result) for result in parallel]
+
+
+def test_runs_repeats_each_task_consecutively(tmp_path):
+    dataset = build_fixture(tmp_path)
+    adapter = StubAdapter({"py-0001": FIXED, "py-0002": FIXED})
+    scorer = partial(deterministic.test_pass, dataset_root=tmp_path)
+    results = run_dataset(dataset, adapter, scorer, runs=2)
+    assert [result.task_id for result in results] == [
+        "py-0001", "py-0001", "py-0002", "py-0002",
+    ]
+    assert all(result.passed for result in results)
