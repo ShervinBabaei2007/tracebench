@@ -9,6 +9,7 @@ from pathlib import Path
 
 MAX_WALL_SECONDS = 120
 MEMORY_LIMIT_MB = 512
+MAX_OUTPUT_CHARS = 1024 * 1024
 ISOLATION_LEVEL = "level-1"
 
 DANGEROUS_MODULES = frozenset({
@@ -55,13 +56,23 @@ def _apply_memory_limit():
     resource.setrlimit(resource.RLIMIT_AS, (limit, limit))
 
 
+def _cap_output(completed):
+    """Cap captured streams at the per-task output limit."""
+    for stream in ("stdout", "stderr"):
+        value = getattr(completed, stream, None)
+        if value is not None and len(value) > MAX_OUTPUT_CHARS:
+            setattr(completed, stream, value[:MAX_OUTPUT_CHARS])
+            completed.truncated = True
+    return completed
+
+
 def _run_isolated(files, argv, timeout):
     """Write files into a fresh temp directory and run argv under the limits."""
     with tempfile.TemporaryDirectory() as tmp_dir:
         tmp_path = Path(tmp_dir)
         for name, content in files.items():
             (tmp_path / name).write_text(content, encoding="utf-8")
-        return subprocess.run(
+        completed = subprocess.run(
             argv,
             cwd=tmp_path,
             capture_output=True,
@@ -69,6 +80,7 @@ def _run_isolated(files, argv, timeout):
             timeout=min(timeout, MAX_WALL_SECONDS),
             preexec_fn=_apply_memory_limit,
         )
+        return _cap_output(completed)
 
 
 def run_pytest_on_solution(test_source, solution_source, timeout, unsafe=False):

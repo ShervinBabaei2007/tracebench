@@ -86,3 +86,27 @@ def test_unknown_tool_adapter_exits_nonzero_with_options(tmp_path):
     assert completed.returncode != 0
     assert "baseline" in completed.stderr
     assert "traceback" in completed.stderr
+
+
+def score_rows(report):
+    """Return the comparable score fields of every result in a report."""
+    return [
+        (row["task_id"], row["passed"], row["score"], row["error"])
+        for row in report["results"]
+    ]
+
+
+def test_determinism_two_identical_runs(tmp_path):
+    run1 = tmp_path / "run1"
+    run2 = tmp_path / "run2"
+    first = run_mini_dataset_cli(run1, "traceback", MIXED_STUB)
+    second = run_mini_dataset_cli(run2, "traceback", MIXED_STUB)
+    assert first.returncode == 0 and second.returncode == 0
+    report1 = json.loads(
+        (run1 / "reports" / "traceback-mini-dataset.json").read_text()
+    )
+    report2 = json.loads(
+        (run2 / "reports" / "traceback-mini-dataset.json").read_text()
+    )
+    assert score_rows(report1) == score_rows(report2)
+    assert report1["pass_rate_by_class"] == report2["pass_rate_by_class"]

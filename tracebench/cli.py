@@ -69,13 +69,18 @@ def _cmd_run(args):
     """Run one tool against one dataset and write both report formats."""
     if args.tool not in ADAPTERS:
         names = ", ".join(available_adapter_names())
-        print(f"Unknown tool '{args.tool}'. Available tools: {names}.", file=sys.stderr)
+        print(
+            f"Unknown tool '{args.tool}'. Available tools: {names}. "
+            f"See 'tracebench run --help' for usage.",
+            file=sys.stderr,
+        )
         return 2
     versions = list_dataset_versions(DATASETS_ROOT)
     if args.dataset not in versions:
         available = ", ".join(versions) if versions else "none"
         print(
-            f"Unknown dataset '{args.dataset}'. Available datasets: {available}.",
+            f"Unknown dataset '{args.dataset}'. Available datasets: {available}. "
+            f"Run 'tracebench datasets' to list versions.",
             file=sys.stderr,
         )
         return 2
@@ -110,10 +115,13 @@ def main(argv=None):
             return _cmd_datasets()
         return _cmd_run(args)
     except DatasetError as exc:
-        print(f"Dataset error: {exc}", file=sys.stderr)
+        print(f"Dataset error: {exc} Fix the dataset files and retry.", file=sys.stderr)
         return 1
     except OSError as exc:
-        print(f"Harness error: {exc}", file=sys.stderr)
+        print(
+            f"Harness error: {exc} Check write permissions and disk space, then retry.",
+            file=sys.stderr,
+        )
         return 1
 
 

@@ -48,10 +48,17 @@ The runner applies test-pass to every py-errors-v1 task (all are Python code tas
 ## Isolation and known limitations
 
 - Hidden tests and candidate fixes never run in the same process as TraceBench. Every execution is a subprocess with a timeout, a fresh temporary working directory, and no shell. This is Level 1 isolation, and every report records it.
-- Enforced in Phase 1 (`tracebench/safety.py`): wall time per task = the task's `max_seconds` capped at 120s; memory 512 MB per run (`resource.setrlimit`); refusal to run code importing dangerous modules (`os`, `sys`, `subprocess`, `socket`, and others) without an explicit `--unsafe` opt-in, documented as local-only.
-- Not yet enforced in Phase 1, stated honestly: the 1 MB per-task output cap (the 500-char excerpt cap is enforced; full-output truncation verification is Phase 2) and the 2 GB total-run disk check.
-- Plainly: Level 1 process isolation is a convenience boundary, not a security boundary. It cannot fully block network access, and a determined task could still attempt to touch files outside its working directory. Only Level 2 (containers, Phase 5) makes a containment claim, and only with the limits actually enforced.
-- The memory limit uses `preexec_fn`, which is safe for the serial Phase 1 runner; parallel execution (Phase 5 `--workers`) must replace it.
+- Enforced (`tracebench/safety.py`): wall time per task = the task's `max_seconds` capped at 120s; memory 512 MB per run (`resource.setrlimit`); captured output capped at ~1 MB per task; refusal to run code importing dangerous modules (`os`, `sys`, `subprocess`, `socket`, and others) without an explicit `--unsafe` opt-in, documented as local-only.
+- Known gaps, stated honestly: the `truncated` flag is set on capped runs but not yet surfaced in report JSON (the report schema is fixed by the spec); the 2 GB total-run disk check is not implemented; the memory limit uses `preexec_fn`, which is safe for the serial runner but must be replaced before parallel `--workers` execution.
+- Plainly: Level 1 process isolation is a convenience boundary, not a security boundary. It cannot fully block network access, and a determined task could still attempt to touch files outside its working directory. Only Level 2 (containers) makes a containment claim, and only with the limits actually enforced.
+
+## Hardening (Phase 2)
+
+- **Timeouts:** a hanging task is recorded (`error="timeout"`) and the run continues — verified by runner and E2E tests.
+- **Determinism:** two identical runs produce identical per-task scores and class rates — verified by `test_determinism_two_identical_runs`.
+- **Excerpt cap:** tool output excerpts are capped at 500 chars in the runner — verified by `test_output_excerpt_is_capped_at_500_chars`.
+- **Output cap:** captured subprocess output is capped at ~1 MB per task in `safety.py`.
+- **Error messages:** every CLI error names what failed and what to do next (spec §12).
 
 ## Dogfood results (Phase 1)
 
