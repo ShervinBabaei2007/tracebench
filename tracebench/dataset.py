@@ -3,9 +3,9 @@
 import json
 import subprocess
 import sys
-import tempfile
 from pathlib import Path
 
+from tracebench import safety
 from tracebench.models import Dataset, Task
 
 ERROR_CLASSES = frozenset({
@@ -167,6 +167,18 @@ def load_dataset(dataset_dir):
     return Dataset(version=version, tasks=tasks)
 
 
+def list_dataset_versions(datasets_root):
+    """Return the sorted names of dataset directories containing a dataset.json."""
+    root = Path(datasets_root)
+    if not root.is_dir():
+        return []
+    versions = []
+    for entry in sorted(root.iterdir()):
+        if entry.is_dir() and (entry / "dataset.json").is_file():
+            versions.append(entry.name)
+    return versions
+
+
 def _reference_fix_path(dataset_dir, task):
     """Return the reference fix path derived from the task's hidden test path."""
     parts = Path(task.hidden_test_path).parts
@@ -178,42 +190,29 @@ def _reference_fix_path(dataset_dir, task):
     return dataset_dir / "reference-fixes" / parts[1] / "fixed.py"
 
 
-def _run_hidden_test(test_path, solution_code, timeout):
-    """Run the hidden test in a subprocess against the given solution code."""
-    with tempfile.TemporaryDirectory() as tmp_dir:
-        tmp_path = Path(tmp_dir)
-        (tmp_path / "solution.py").write_text(solution_code, encoding="utf-8")
-        (tmp_path / "test_fix.py").write_text(
-            test_path.read_text(encoding="utf-8"), encoding="utf-8"
-        )
-        completed = subprocess.run(
-            [sys.executable, "-m", "pytest", "test_fix.py", "-q"],
-            cwd=tmp_path,
-            capture_output=True,
-            text=True,
-            timeout=timeout,
-        )
-        return completed.returncode
-
-
 def verify_task(task, dataset_dir):
     """Verify that the hidden test fails on broken code and passes on the fix."""
     fix_path = _reference_fix_path(dataset_dir, task)
     if not fix_path.is_file():
         return False, f"reference fix not found: {fix_path}"
     test_path = dataset_dir / task.hidden_test_path
+    test_source = test_path.read_text(encoding="utf-8")
+    fix_source = fix_path.read_text(encoding="utf-8")
 
     try:
-        broken_rc = _run_hidden_test(test_path, task.broken_code, task.max_seconds)
-        fixed_rc = _run_hidden_test(
-            test_path, fix_path.read_text(encoding="utf-8"), task.max_seconds
+        # Curator-authored code is trusted, so the dangerous-import check is skipped.
+        broken_run = safety.run_pytest_on_solution(
+            test_source, task.broken_code, task.max_seconds, unsafe=True
+        )
+        fixed_run = safety.run_pytest_on_solution(
+            test_source, fix_source, task.max_seconds, unsafe=True
         )
     except subprocess.TimeoutExpired:
         return False, f"hidden test run exceeded {task.max_seconds}s"
 
-    if broken_rc == 0:
+    if broken_run.returncode == 0:
         return False, "hidden test passed on the broken code (it should fail)"
-    if fixed_rc != 0:
+    if fixed_run.returncode != 0:
         return False, "hidden test failed on the reference fix (it should pass)"
     return True, "fails on broken code, passes on reference fix"
 
