@@ -1,0 +1,55 @@
+{
+  "version": "mini-dataset",
+  "tasks": [
+    {
+      "task_id": "py-0001",
+      "language": "python",
+      "error_class": "logic",
+      "prompt": "Fix the bug so f returns 42. (py-0001)",
+      "broken_code": "def f():\n    return 0\n",
+      "hidden_test_path": "hidden-tests/task-0001/test_fix.py",
+      "max_seconds": 30,
+      "notes": "Synthetic mini-dataset task for E2E runs."
+    },
+    {
+      "task_id": "py-0002",
+      "language": "python",
+      "error_class": "off-by-one",
+      "prompt": "Fix the bug so f returns 42. (py-0002)",
+      "broken_code": "def f():\n    return 1\n",
+      "hidden_test_path": "hidden-tests/task-0002/test_fix.py",
+      "max_seconds": 30,
+      "notes": "Synthetic mini-dataset task for E2E runs."
+    },
+    {
+      "task_id": "py-0003",
+      "language": "python",
+      "error_class": "off-by-one",
+      "prompt": "Fix the bug so f returns 42. (py-0003)",
+      "broken_code": "def f():\n    return 2\n",
+      "hidden_test_path": "hidden-tests/task-0003/test_fix.py",
+      "max_seconds": 2,
+      "notes": "Synthetic mini-dataset task for E2E runs."
+    },
+    {
+      "task_id": "py-0004",
+      "language": "python",
+      "error_class": "logic",
+      "prompt": "Fix the bug so f returns 42. (py-0004)",
+      "broken_code": "def f():\n    return 3\n",
+      "hidden_test_path": "hidden-tests/task-0004/test_fix.py",
+      "max_seconds": 30,
+      "notes": "Synthetic mini-dataset task for E2E runs."
+    },
+    {
+      "task_id": "py-0005",
+      "language": "python",
+      "error_class": "off-by-one",
+      "prompt": "Fix the bug so f returns 42. (py-0005)",
+      "broken_code": "def f():\n    return 4\n",
+      "hidden_test_path": "hidden-tests/task-0005/test_fix.py",
+      "max_seconds": 30,
+      "notes": "Synthetic mini-dataset task for E2E runs."
+    }
+  ]
+}
