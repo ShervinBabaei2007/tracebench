@@ -24,5 +24,11 @@ tracebench = "tracebench.cli:main"
 [tool.setuptools.packages.find]
 include = ["tracebench*"]
 
+[tool.setuptools.package-data]
+tracebench = ["templates/*.j2"]
+
 [tool.pytest.ini_options]
 testpaths = ["tests"]
+markers = [
+    "load: slow scale test (1000 tasks); run with make test-load",
+]

@@ -1,4 +1,4 @@
-"""Smoke tests for the Phase 0 CLI scaffold."""
+"""Tests for the TraceBench CLI."""
 
 import subprocess
 import sys
@@ -31,3 +31,34 @@ def test_installed_console_script(capsys):
     )
     assert completed.returncode == 0
     assert __version__ in completed.stdout
+
+
+def test_help_flag_works(capsys):
+    with pytest.raises(SystemExit) as exit_info:
+        main(["--help"])
+    captured = capsys.readouterr()
+    assert exit_info.value.code == 0
+    assert "fix broken code" in captured.out
+
+
+def test_datasets_lists_available_versions(tmp_path, monkeypatch, capsys):
+    monkeypatch.chdir(tmp_path)
+    dataset_dir = tmp_path / "datasets" / "fake-v1"
+    dataset_dir.mkdir(parents=True)
+    (dataset_dir / "dataset.json").write_text("{}")
+    assert main(["datasets"]) == 0
+    assert "fake-v1" in capsys.readouterr().out
+
+
+def test_unknown_tool_exits_nonzero_with_options(capsys):
+    assert main(["run", "--tool", "bogus", "--dataset", "x"]) == 2
+    captured = capsys.readouterr()
+    assert "baseline" in captured.err
+    assert "traceback" in captured.err
+
+
+def test_unknown_dataset_exits_nonzero_with_options(tmp_path, monkeypatch, capsys):
+    monkeypatch.chdir(tmp_path)
+    (tmp_path / "datasets").mkdir()
+    assert main(["run", "--tool", "baseline", "--dataset", "nope"]) == 2
+    assert "Available datasets: none" in capsys.readouterr().err
