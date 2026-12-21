@@ -1,0 +1,325 @@
+{
+  "version": "py-errors-v1",
+  "tasks": [
+    {
+      "task_id": "py-0001",
+      "language": "python",
+      "error_class": "nonetype",
+      "prompt": "The function `average(numbers)` must return the mean of a list of numbers, but it currently returns None. Fix the bug.",
+      "broken_code": "def average(numbers):\n    total = 0\n    for n in numbers:\n        total += n\n    total / len(numbers)\n",
+      "hidden_test_path": "hidden-tests/task-0001/test_fix.py",
+      "max_seconds": 30,
+      "notes": "The mean is computed but never returned, so callers receive None."
+    },
+    {
+      "task_id": "py-0002",
+      "language": "python",
+      "error_class": "nonetype",
+      "prompt": "The function `format_name(name)` must return the trimmed, title-cased name, or 'Anonymous' when the name is empty. It currently returns None for empty names. Fix the bug.",
+      "broken_code": "def format_name(name):\n    if name:\n        return name.strip().title()\n",
+      "hidden_test_path": "hidden-tests/task-0002/test_fix.py",
+      "max_seconds": 30,
+      "notes": "Empty input falls through the if-block and returns None."
+    },
+    {
+      "task_id": "py-0003",
+      "language": "python",
+      "error_class": "nonetype",
+      "prompt": "The function `city_of(address)` must return the city from an address dict, or 'unknown' when geo info is missing. It currently crashes when geo info is missing. Fix the bug.",
+      "broken_code": "def city_of(address):\n    geo = address.get(\"geo\")\n    return geo[\"city\"]\n",
+      "hidden_test_path": "hidden-tests/task-0003/test_fix.py",
+      "max_seconds": 30,
+      "notes": "Missing geo info yields None, and subscripting None raises."
+    },
+    {
+      "task_id": "py-0004",
+      "language": "python",
+      "error_class": "nonetype",
+      "prompt": "The function `clamp(value, low, high)` must return the value clamped into the range [low, high]. It currently returns None for in-range values. Fix the bug.",
+      "broken_code": "def clamp(value, low, high):\n    if value < low:\n        return low\n    if value > high:\n        return high\n",
+      "hidden_test_path": "hidden-tests/task-0004/test_fix.py",
+      "max_seconds": 30,
+      "notes": "In-range values fall off the end of the function without a return."
+    },
+    {
+      "task_id": "py-0005",
+      "language": "python",
+      "error_class": "off-by-one",
+      "prompt": "The function `total(numbers)` must return the sum of every number in the list. It currently skips the last element. Fix the bug.",
+      "broken_code": "def total(numbers):\n    result = 0\n    for i in range(len(numbers) - 1):\n        result += numbers[i]\n    return result\n",
+      "hidden_test_path": "hidden-tests/task-0005/test_fix.py",
+      "max_seconds": 30,
+      "notes": "The loop stops one element early, dropping the last value."
+    },
+    {
+      "task_id": "py-0006",
+      "language": "python",
+      "error_class": "off-by-one",
+      "prompt": "The function `count_vowels(text)` must count every vowel in the text. It currently skips the first character. Fix the bug.",
+      "broken_code": "def count_vowels(text):\n    count = 0\n    for i in range(1, len(text)):\n        if text[i] in \"aeiou\":\n            count += 1\n    return count\n",
+      "hidden_test_path": "hidden-tests/task-0006/test_fix.py",
+      "max_seconds": 30,
+      "notes": "The loop starts at index 1 and never inspects the first character."
+    },
+    {
+      "task_id": "py-0007",
+      "language": "python",
+      "error_class": "off-by-one",
+      "prompt": "The function `row_sum(n)` must return 1 + 2 + ... + n. It currently stops one short. Fix the bug.",
+      "broken_code": "def row_sum(n):\n    result = 0\n    for i in range(1, n):\n        result += i\n    return result\n",
+      "hidden_test_path": "hidden-tests/task-0007/test_fix.py",
+      "max_seconds": 30,
+      "notes": "The upper bound of range is exclusive, so n itself is never added."
+    },
+    {
+      "task_id": "py-0008",
+      "language": "python",
+      "error_class": "off-by-one",
+      "prompt": "The function `factorial(n)` must return n! for n >= 1. It currently multiplies one factor too few. Fix the bug.",
+      "broken_code": "def factorial(n):\n    result = 1\n    i = 1\n    while i < n:\n        result *= i\n        i += 1\n    return result\n",
+      "hidden_test_path": "hidden-tests/task-0008/test_fix.py",
+      "max_seconds": 30,
+      "notes": "The while condition excludes n, so the largest factor is skipped."
+    },
+    {
+      "task_id": "py-0009",
+      "language": "python",
+      "error_class": "import",
+      "prompt": "The function `circle_area(radius)` must return the area of a circle with the given radius. It crashes with a NameError. Fix the bug.",
+      "broken_code": "def circle_area(radius):\n    return math.pi * radius ** 2\n",
+      "hidden_test_path": "hidden-tests/task-0009/test_fix.py",
+      "max_seconds": 30,
+      "notes": "The module providing math is never imported, so the name is undefined at call time."
+    },
+    {
+      "task_id": "py-0010",
+      "language": "python",
+      "error_class": "import",
+      "prompt": "The function `hypotenuse(a, b)` must return the length of the hypotenuse of a right triangle. It crashes with a NameError. Fix the bug.",
+      "broken_code": "from math import sqrt\n\n\ndef hypotenuse(a, b):\n    return math.sqrt(a * a + b * b)\n",
+      "hidden_test_path": "hidden-tests/task-0010/test_fix.py",
+      "max_seconds": 30,
+      "notes": "Only sqrt is imported from math, but the code refers to the math module itself."
+    },
+    {
+      "task_id": "py-0011",
+      "language": "python",
+      "error_class": "import",
+      "prompt": "The function `most_common(items)` must return the most frequent item in the list. It crashes with a NameError. Fix the bug.",
+      "broken_code": "def most_common(items):\n    counter = collections.Counter(items)\n    return counter.most_common(1)[0][0]\n",
+      "hidden_test_path": "hidden-tests/task-0011/test_fix.py",
+      "max_seconds": 30,
+      "notes": "The collections module is used but never imported."
+    },
+    {
+      "task_id": "py-0012",
+      "language": "python",
+      "error_class": "import",
+      "prompt": "The function `is_digits(text)` must return True when text consists only of digits. It crashes with a NameError. Fix the bug.",
+      "broken_code": "def is_digits(text):\n    return re.fullmatch(r\"\\d+\", text) is not None\n",
+      "hidden_test_path": "hidden-tests/task-0012/test_fix.py",
+      "max_seconds": 30,
+      "notes": "The re module is used for pattern matching but never imported."
+    },
+    {
+      "task_id": "py-0013",
+      "language": "python",
+      "error_class": "type-error",
+      "prompt": "The function `age_line(name, age)` must return a greeting that includes the age as text. It crashes with a TypeError when age is an int. Fix the bug.",
+      "broken_code": "def age_line(name, age):\n    return \"Hello \" + name + \", you are \" + age + \" years old.\"\n",
+      "hidden_test_path": "hidden-tests/task-0013/test_fix.py",
+      "max_seconds": 30,
+      "notes": "An int is concatenated with strings, which raises TypeError."
+    },
+    {
+      "task_id": "py-0014",
+      "language": "python",
+      "error_class": "type-error",
+      "prompt": "The function `repeat(text, count)` must return text repeated count times. It crashes with a TypeError. Fix the bug.",
+      "broken_code": "def repeat(text, count):\n    return text + count\n",
+      "hidden_test_path": "hidden-tests/task-0014/test_fix.py",
+      "max_seconds": 30,
+      "notes": "Addition is used where repetition is intended, mixing str and int."
+    },
+    {
+      "task_id": "py-0015",
+      "language": "python",
+      "error_class": "type-error",
+      "prompt": "The function `digit_sum(number)` must return the sum of the digits of a positive integer. It crashes with a TypeError. Fix the bug.",
+      "broken_code": "def digit_sum(number):\n    total = 0\n    for ch in number:\n        total += int(ch)\n    return total\n",
+      "hidden_test_path": "hidden-tests/task-0015/test_fix.py",
+      "max_seconds": 30,
+      "notes": "The int is iterated over directly instead of as its string form."
+    },
+    {
+      "task_id": "py-0016",
+      "language": "python",
+      "error_class": "type-error",
+      "prompt": "The function `total_prices(prices)` must return the sum of prices given as numeric strings. It crashes with a TypeError. Fix the bug.",
+      "broken_code": "def total_prices(prices):\n    return sum(prices)\n",
+      "hidden_test_path": "hidden-tests/task-0016/test_fix.py",
+      "max_seconds": 30,
+      "notes": "The strings are summed as text instead of being converted to numbers first."
+    },
+    {
+      "task_id": "py-0017",
+      "language": "python",
+      "error_class": "async-misuse",
+      "prompt": "The async function `quadruple(x)` must return four times x by awaiting `double(x)`. It crashes with a TypeError. Fix the bug.",
+      "broken_code": "async def double(x):\n    return x * 2\n\n\nasync def quadruple(x):\n    result = double(x)\n    return result * result\n",
+      "hidden_test_path": "hidden-tests/task-0017/test_fix.py",
+      "max_seconds": 30,
+      "notes": "The coroutine is never awaited, so arithmetic on it raises TypeError."
+    },
+    {
+      "task_id": "py-0018",
+      "language": "python",
+      "error_class": "async-misuse",
+      "prompt": "The async function `run_all(values)` must return the list of results from every worker. It currently returns the gather object itself. Fix the bug.",
+      "broken_code": "import asyncio\n\n\nasync def worker(n):\n    await asyncio.sleep(0)\n    return n * 10\n\n\nasync def run_all(values):\n    results = asyncio.gather(*[worker(v) for v in values])\n    return results\n",
+      "hidden_test_path": "hidden-tests/task-0018/test_fix.py",
+      "max_seconds": 30,
+      "notes": "asyncio.gather returns a future that must be awaited to get the results."
+    },
+    {
+      "task_id": "py-0019",
+      "language": "python",
+      "error_class": "async-misuse",
+      "prompt": "The async function `collect()` must gather every value produced by the async generator `produce()`. It crashes with a TypeError. Fix the bug.",
+      "broken_code": "async def produce():\n    for i in range(3):\n        yield i\n\n\nasync def collect():\n    out = []\n    for item in produce():\n        out.append(item)\n    return out\n",
+      "hidden_test_path": "hidden-tests/task-0019/test_fix.py",
+      "max_seconds": 30,
+      "notes": "A plain for-loop cannot iterate an async generator; async for is required."
+    },
+    {
+      "task_id": "py-0020",
+      "language": "python",
+      "error_class": "async-misuse",
+      "prompt": "The async function `outer()` must return the value produced by `inner()`. It crashes with a RuntimeError. Fix the bug.",
+      "broken_code": "import asyncio\n\n\nasync def inner():\n    return 5\n\n\nasync def outer():\n    return asyncio.run(inner())\n",
+      "hidden_test_path": "hidden-tests/task-0020/test_fix.py",
+      "max_seconds": 30,
+      "notes": "asyncio.run cannot be called from inside a running event loop."
+    },
+    {
+      "task_id": "py-0021",
+      "language": "python",
+      "error_class": "index",
+      "prompt": "The function `last_item(items)` must return the last element of a non-empty list. It crashes with an IndexError. Fix the bug.",
+      "broken_code": "def last_item(items):\n    return items[len(items)]\n",
+      "hidden_test_path": "hidden-tests/task-0021/test_fix.py",
+      "max_seconds": 30,
+      "notes": "The index len(items) is one past the last valid position."
+    },
+    {
+      "task_id": "py-0022",
+      "language": "python",
+      "error_class": "index",
+      "prompt": "The function `swap_ends(items)` must swap the first and last elements of the list in place and return it. It crashes with an IndexError. Fix the bug.",
+      "broken_code": "def swap_ends(items):\n    first = items[0]\n    items[0] = items[len(items)]\n    items[len(items)] = first\n    return items\n",
+      "hidden_test_path": "hidden-tests/task-0022/test_fix.py",
+      "max_seconds": 30,
+      "notes": "Items are accessed at index len(items), which is out of range."
+    },
+    {
+      "task_id": "py-0023",
+      "language": "python",
+      "error_class": "index",
+      "prompt": "The function `row_total(grid, row)` must return the sum of the given row of a 2D grid. It crashes with an IndexError. Fix the bug.",
+      "broken_code": "def row_total(grid, row):\n    total = 0\n    for col in range(len(grid[row])):\n        total += grid[col][row]\n    return total\n",
+      "hidden_test_path": "hidden-tests/task-0023/test_fix.py",
+      "max_seconds": 30,
+      "notes": "Row and column indices are swapped when reading the grid."
+    },
+    {
+      "task_id": "py-0024",
+      "language": "python",
+      "error_class": "index",
+      "prompt": "The function `average_pair(pairs)` must return the mean of the two numbers in each pair. It crashes with an IndexError. Fix the bug.",
+      "broken_code": "def average_pair(pairs):\n    total = 0\n    for pair in pairs:\n        total += pair[0] + pair[1] + pair[2]\n    return total / len(pairs)\n",
+      "hidden_test_path": "hidden-tests/task-0024/test_fix.py",
+      "max_seconds": 30,
+      "notes": "Each pair has two elements, but index 2 is read as well."
+    },
+    {
+      "task_id": "py-0025",
+      "language": "python",
+      "error_class": "syntax",
+      "prompt": "The function `area(width, height)` must return the area of a rectangle. The file fails to parse. Fix the syntax error.",
+      "broken_code": "def area(width, height)\n    return width * height\n",
+      "hidden_test_path": "hidden-tests/task-0025/test_fix.py",
+      "max_seconds": 30,
+      "notes": "The function header is missing its colon, so the file does not parse."
+    },
+    {
+      "task_id": "py-0026",
+      "language": "python",
+      "error_class": "syntax",
+      "prompt": "The function `totals(values)` must return the sum of every value doubled. The file fails to parse. Fix the syntax error.",
+      "broken_code": "def totals(values):\n    return sum([v * 2 for v in values)\n",
+      "hidden_test_path": "hidden-tests/task-0026/test_fix.py",
+      "max_seconds": 30,
+      "notes": "Brackets are unbalanced in the return statement."
+    },
+    {
+      "task_id": "py-0027",
+      "language": "python",
+      "error_class": "syntax",
+      "prompt": "The module-level variable `total` must hold the sum of items. The file fails to parse. Fix the syntax error.",
+      "broken_code": "items = [1, 2, 3\ntotal = sum(items)\n",
+      "hidden_test_path": "hidden-tests/task-0027/test_fix.py",
+      "max_seconds": 30,
+      "notes": "The list literal is never closed."
+    },
+    {
+      "task_id": "py-0028",
+      "language": "python",
+      "error_class": "syntax",
+      "prompt": "The function `count_up(n)` must return the sum of 0 through n-1. The file fails to parse. Fix the syntax error.",
+      "broken_code": "def count_up(n):\n    result = 0\n    for i in range(n):\n        result += i:\n    return result\n",
+      "hidden_test_path": "hidden-tests/task-0028/test_fix.py",
+      "max_seconds": 30,
+      "notes": "A stray colon inside the loop body breaks parsing."
+    },
+    {
+      "task_id": "py-0029",
+      "language": "python",
+      "error_class": "logic",
+      "prompt": "The function `is_passing(score, threshold)` must return True when score meets or exceeds threshold. It currently returns False for equal values. Fix the bug.",
+      "broken_code": "def is_passing(score, threshold):\n    return score > threshold\n",
+      "hidden_test_path": "hidden-tests/task-0029/test_fix.py",
+      "max_seconds": 30,
+      "notes": "The comparison excludes the boundary value where score equals threshold."
+    },
+    {
+      "task_id": "py-0030",
+      "language": "python",
+      "error_class": "logic",
+      "prompt": "The function `is_weekend(day)` must return True for 'saturday' or 'sunday'. It currently requires both at once. Fix the bug.",
+      "broken_code": "def is_weekend(day):\n    return day == \"saturday\" and day == \"sunday\"\n",
+      "hidden_test_path": "hidden-tests/task-0030/test_fix.py",
+      "max_seconds": 30,
+      "notes": "The boolean operator requires both conditions instead of either one."
+    },
+    {
+      "task_id": "py-0031",
+      "language": "python",
+      "error_class": "logic",
+      "prompt": "The function `discount(price)` must apply a 10% discount when price is 100 or more. It currently skips the boundary. Fix the bug.",
+      "broken_code": "def discount(price):\n    if price > 100:\n        return price * 0.9\n    return price\n",
+      "hidden_test_path": "hidden-tests/task-0031/test_fix.py",
+      "max_seconds": 30,
+      "notes": "The condition excludes prices exactly at the discount threshold."
+    },
+    {
+      "task_id": "py-0032",
+      "language": "python",
+      "error_class": "logic",
+      "prompt": "The function `percent(part, whole)` must return what percentage part is of whole. It currently inverts the division. Fix the bug.",
+      "broken_code": "def percent(part, whole):\n    return (whole / part) * 100\n",
+      "hidden_test_path": "hidden-tests/task-0032/test_fix.py",
+      "max_seconds": 30,
+      "notes": "The division is inverted, producing the reciprocal percentage."
+    }
+  ]
+}

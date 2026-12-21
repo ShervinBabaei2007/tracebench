@@ -1,4 +1,4 @@
-.PHONY: test run-demo
+.PHONY: test run-demo validate-dataset
 
 PYTHON := .venv/bin/python
 
@@ -7,3 +7,6 @@ test:
 
 run-demo:
 	$(PYTHON) -m tracebench.cli --help
+
+validate-dataset:
+	$(PYTHON) -m tracebench.dataset datasets/py-errors-v1
