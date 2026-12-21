@@ -1,25 +1,43 @@
 # TraceBench
 
-TraceBench is an open-source benchmark that measures whether AI developer tools actually fix broken code, using deterministic task-level scoring on versioned, curated datasets.
+TraceBench measures whether AI developer tools actually fix broken code, using deterministic task-level scoring on versioned, curated datasets.
 
-Status: under construction (Phase 1 in progress). No published benchmark results yet.
+Phase 1 dogfood (2026-12-21, py-errors-v1, 32 tasks, Level 1 isolation): the no-tool baseline passed 0/32 (0.0%); the Traceback stand-in passed 4/32 (12.5%). The real Traceback tool was unavailable offline, so the traceback numbers describe a deterministic local stand-in, not the real tool.
 
-## Datasets
+Status: under construction (Phase 1). No published release results yet.
 
-- `py-errors-v1` — 32 hand-authored Python tasks across 8 error classes. Every hidden test is verified to fail on the broken code and pass on the reference fix (`make validate-dataset`). See `docs/methodology.md`.
-
-Dataset content is CC BY 4.0; code is MIT (see `LICENSE`).
-
-## Setup
+## Install
 
 ```bash
 python3 -m venv .venv
 .venv/bin/pip install -e ".[dev]"
 ```
 
-## Usage
+## Quick start
 
 ```bash
-make test          # run the test suite
-tracebench --version
+make validate-dataset
+tracebench run --tool baseline --dataset py-errors-v1
 ```
+
+The run writes `reports/baseline-py-errors-v1.json` and `.html`, and ends with `Pass rate: 0/32 tasks (0.0%).`
+
+## What it measures
+
+Each task pairs broken Python code with a hidden test that fails on the broken code and passes on a reference fix. A tool receives the prompt and the broken code; its proposed fix is scored by running the hidden test in an isolated subprocess. Every failure is reported — failures are the point. Limitations: Level 1 process isolation is a convenience boundary, not a security boundary (see [docs/methodology.md](docs/methodology.md)).
+
+## Datasets
+
+- `py-errors-v1` — 32 hand-authored Python tasks across 8 error classes. Every hidden test is verified to fail on the broken code and pass on the reference fix (`make validate-dataset`).
+
+## Example reports
+
+- [baseline (no-tool control)](docs/examples/baseline-py-errors-v1.html) · [traceback stand-in](docs/examples/traceback-py-errors-v1.html) — JSON alongside each.
+
+## Docs
+
+- [Methodology](docs/methodology.md) — task selection, ground-truth verification, scorer definitions, isolation limits, reproduction commands.
+
+## License
+
+Code: MIT (see `LICENSE`). Dataset content: CC BY 4.0.

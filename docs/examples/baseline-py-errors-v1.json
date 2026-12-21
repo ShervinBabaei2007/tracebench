@@ -1,0 +1,340 @@
+{
+  "dataset_version": "py-errors-v1",
+  "tool": "baseline",
+  "created_at": "2026-12-21T20:13:24+00:00",
+  "harness_version": "0.1.0",
+  "isolation_level": "level-1",
+  "results": [
+    {
+      "task_id": "py-0001",
+      "tool": "baseline",
+      "passed": false,
+      "score": 0.0,
+      "scorer_name": "test_pass",
+      "seconds": 0.162,
+      "output_excerpt": "def average(numbers):\n    total = 0\n    for n in numbers:\n        total += n\n    total / len(numbers)\n",
+      "error": ""
+    },
+    {
+      "task_id": "py-0002",
+      "tool": "baseline",
+      "passed": false,
+      "score": 0.0,
+      "scorer_name": "test_pass",
+      "seconds": 0.16,
+      "output_excerpt": "def format_name(name):\n    if name:\n        return name.strip().title()\n",
+      "error": ""
+    },
+    {
+      "task_id": "py-0003",
+      "tool": "baseline",
+      "passed": false,
+      "score": 0.0,
+      "scorer_name": "test_pass",
+      "seconds": 0.161,
+      "output_excerpt": "def city_of(address):\n    geo = address.get(\"geo\")\n    return geo[\"city\"]\n",
+      "error": ""
+    },
+    {
+      "task_id": "py-0004",
+      "tool": "baseline",
+      "passed": false,
+      "score": 0.0,
+      "scorer_name": "test_pass",
+      "seconds": 0.161,
+      "output_excerpt": "def clamp(value, low, high):\n    if value < low:\n        return low\n    if value > high:\n        return high\n",
+      "error": ""
+    },
+    {
+      "task_id": "py-0005",
+      "tool": "baseline",
+      "passed": false,
+      "score": 0.0,
+      "scorer_name": "test_pass",
+      "seconds": 0.16,
+      "output_excerpt": "def total(numbers):\n    result = 0\n    for i in range(len(numbers) - 1):\n        result += numbers[i]\n    return result\n",
+      "error": ""
+    },
+    {
+      "task_id": "py-0006",
+      "tool": "baseline",
+      "passed": false,
+      "score": 0.0,
+      "scorer_name": "test_pass",
+      "seconds": 0.16,
+      "output_excerpt": "def count_vowels(text):\n    count = 0\n    for i in range(1, len(text)):\n        if text[i] in \"aeiou\":\n            count += 1\n    return count\n",
+      "error": ""
+    },
+    {
+      "task_id": "py-0007",
+      "tool": "baseline",
+      "passed": false,
+      "score": 0.0,
+      "scorer_name": "test_pass",
+      "seconds": 0.162,
+      "output_excerpt": "def row_sum(n):\n    result = 0\n    for i in range(1, n):\n        result += i\n    return result\n",
+      "error": ""
+    },
+    {
+      "task_id": "py-0008",
+      "tool": "baseline",
+      "passed": false,
+      "score": 0.0,
+      "scorer_name": "test_pass",
+      "seconds": 0.159,
+      "output_excerpt": "def factorial(n):\n    result = 1\n    i = 1\n    while i < n:\n        result *= i\n        i += 1\n    return result\n",
+      "error": ""
+    },
+    {
+      "task_id": "py-0009",
+      "tool": "baseline",
+      "passed": false,
+      "score": 0.0,
+      "scorer_name": "test_pass",
+      "seconds": 0.162,
+      "output_excerpt": "def circle_area(radius):\n    return math.pi * radius ** 2\n",
+      "error": ""
+    },
+    {
+      "task_id": "py-0010",
+      "tool": "baseline",
+      "passed": false,
+      "score": 0.0,
+      "scorer_name": "test_pass",
+      "seconds": 0.166,
+      "output_excerpt": "from math import sqrt\n\n\ndef hypotenuse(a, b):\n    return math.sqrt(a * a + b * b)\n",
+      "error": ""
+    },
+    {
+      "task_id": "py-0011",
+      "tool": "baseline",
+      "passed": false,
+      "score": 0.0,
+      "scorer_name": "test_pass",
+      "seconds": 0.163,
+      "output_excerpt": "def most_common(items):\n    counter = collections.Counter(items)\n    return counter.most_common(1)[0][0]\n",
+      "error": ""
+    },
+    {
+      "task_id": "py-0012",
+      "tool": "baseline",
+      "passed": false,
+      "score": 0.0,
+      "scorer_name": "test_pass",
+      "seconds": 0.165,
+      "output_excerpt": "def is_digits(text):\n    return re.fullmatch(r\"\\d+\", text) is not None\n",
+      "error": ""
+    },
+    {
+      "task_id": "py-0013",
+      "tool": "baseline",
+      "passed": false,
+      "score": 0.0,
+      "scorer_name": "test_pass",
+      "seconds": 0.162,
+      "output_excerpt": "def age_line(name, age):\n    return \"Hello \" + name + \", you are \" + age + \" years old.\"\n",
+      "error": ""
+    },
+    {
+      "task_id": "py-0014",
+      "tool": "baseline",
+      "passed": false,
+      "score": 0.0,
+      "scorer_name": "test_pass",
+      "seconds": 0.162,
+      "output_excerpt": "def repeat(text, count):\n    return text + count\n",
+      "error": ""
+    },
+    {
+      "task_id": "py-0015",
+      "tool": "baseline",
+      "passed": false,
+      "score": 0.0,
+      "scorer_name": "test_pass",
+      "seconds": 0.162,
+      "output_excerpt": "def digit_sum(number):\n    total = 0\n    for ch in number:\n        total += int(ch)\n    return total\n",
+      "error": ""
+    },
+    {
+      "task_id": "py-0016",
+      "tool": "baseline",
+      "passed": false,
+      "score": 0.0,
+      "scorer_name": "test_pass",
+      "seconds": 0.164,
+      "output_excerpt": "def total_prices(prices):\n    return sum(prices)\n",
+      "error": ""
+    },
+    {
+      "task_id": "py-0017",
+      "tool": "baseline",
+      "passed": false,
+      "score": 0.0,
+      "scorer_name": "test_pass",
+      "seconds": 0.183,
+      "output_excerpt": "async def double(x):\n    return x * 2\n\n\nasync def quadruple(x):\n    result = double(x)\n    return result * result\n",
+      "error": ""
+    },
+    {
+      "task_id": "py-0018",
+      "tool": "baseline",
+      "passed": false,
+      "score": 0.0,
+      "scorer_name": "test_pass",
+      "seconds": 0.164,
+      "output_excerpt": "import asyncio\n\n\nasync def worker(n):\n    await asyncio.sleep(0)\n    return n * 10\n\n\nasync def run_all(values):\n    results = asyncio.gather(*[worker(v) for v in values])\n    return results\n",
+      "error": ""
+    },
+    {
+      "task_id": "py-0019",
+      "tool": "baseline",
+      "passed": false,
+      "score": 0.0,
+      "scorer_name": "test_pass",
+      "seconds": 0.183,
+      "output_excerpt": "async def produce():\n    for i in range(3):\n        yield i\n\n\nasync def collect():\n    out = []\n    for item in produce():\n        out.append(item)\n    return out\n",
+      "error": ""
+    },
+    {
+      "task_id": "py-0020",
+      "tool": "baseline",
+      "passed": false,
+      "score": 0.0,
+      "scorer_name": "test_pass",
+      "seconds": 0.186,
+      "output_excerpt": "import asyncio\n\n\nasync def inner():\n    return 5\n\n\nasync def outer():\n    return asyncio.run(inner())\n",
+      "error": ""
+    },
+    {
+      "task_id": "py-0021",
+      "tool": "baseline",
+      "passed": false,
+      "score": 0.0,
+      "scorer_name": "test_pass",
+      "seconds": 0.162,
+      "output_excerpt": "def last_item(items):\n    return items[len(items)]\n",
+      "error": ""
+    },
+    {
+      "task_id": "py-0022",
+      "tool": "baseline",
+      "passed": false,
+      "score": 0.0,
+      "scorer_name": "test_pass",
+      "seconds": 0.163,
+      "output_excerpt": "def swap_ends(items):\n    first = items[0]\n    items[0] = items[len(items)]\n    items[len(items)] = first\n    return items\n",
+      "error": ""
+    },
+    {
+      "task_id": "py-0023",
+      "tool": "baseline",
+      "passed": false,
+      "score": 0.0,
+      "scorer_name": "test_pass",
+      "seconds": 0.162,
+      "output_excerpt": "def row_total(grid, row):\n    total = 0\n    for col in range(len(grid[row])):\n        total += grid[col][row]\n    return total\n",
+      "error": ""
+    },
+    {
+      "task_id": "py-0024",
+      "tool": "baseline",
+      "passed": false,
+      "score": 0.0,
+      "scorer_name": "test_pass",
+      "seconds": 0.159,
+      "output_excerpt": "def average_pair(pairs):\n    total = 0\n    for pair in pairs:\n        total += pair[0] + pair[1] + pair[2]\n    return total / len(pairs)\n",
+      "error": ""
+    },
+    {
+      "task_id": "py-0025",
+      "tool": "baseline",
+      "passed": false,
+      "score": 0.0,
+      "scorer_name": "test_pass",
+      "seconds": 0.236,
+      "output_excerpt": "def area(width, height)\n    return width * height\n",
+      "error": ""
+    },
+    {
+      "task_id": "py-0026",
+      "tool": "baseline",
+      "passed": false,
+      "score": 0.0,
+      "scorer_name": "test_pass",
+      "seconds": 0.23,
+      "output_excerpt": "def totals(values):\n    return sum([v * 2 for v in values)\n",
+      "error": ""
+    },
+    {
+      "task_id": "py-0027",
+      "tool": "baseline",
+      "passed": false,
+      "score": 0.0,
+      "scorer_name": "test_pass",
+      "seconds": 0.239,
+      "output_excerpt": "items = [1, 2, 3\ntotal = sum(items)\n",
+      "error": ""
+    },
+    {
+      "task_id": "py-0028",
+      "tool": "baseline",
+      "passed": false,
+      "score": 0.0,
+      "scorer_name": "test_pass",
+      "seconds": 0.244,
+      "output_excerpt": "def count_up(n):\n    result = 0\n    for i in range(n):\n        result += i:\n    return result\n",
+      "error": ""
+    },
+    {
+      "task_id": "py-0029",
+      "tool": "baseline",
+      "passed": false,
+      "score": 0.0,
+      "scorer_name": "test_pass",
+      "seconds": 0.164,
+      "output_excerpt": "def is_passing(score, threshold):\n    return score > threshold\n",
+      "error": ""
+    },
+    {
+      "task_id": "py-0030",
+      "tool": "baseline",
+      "passed": false,
+      "score": 0.0,
+      "scorer_name": "test_pass",
+      "seconds": 0.16,
+      "output_excerpt": "def is_weekend(day):\n    return day == \"saturday\" and day == \"sunday\"\n",
+      "error": ""
+    },
+    {
+      "task_id": "py-0031",
+      "tool": "baseline",
+      "passed": false,
+      "score": 0.0,
+      "scorer_name": "test_pass",
+      "seconds": 0.16,
+      "output_excerpt": "def discount(price):\n    if price > 100:\n        return price * 0.9\n    return price\n",
+      "error": ""
+    },
+    {
+      "task_id": "py-0032",
+      "tool": "baseline",
+      "passed": false,
+      "score": 0.0,
+      "scorer_name": "test_pass",
+      "seconds": 0.16,
+      "output_excerpt": "def percent(part, whole):\n    return (whole / part) * 100\n",
+      "error": ""
+    }
+  ],
+  "pass_rate_by_class": {
+    "nonetype": 0.0,
+    "off-by-one": 0.0,
+    "import": 0.0,
+    "type-error": 0.0,
+    "async-misuse": 0.0,
+    "index": 0.0,
+    "syntax": 0.0,
+    "logic": 0.0
+  },
+  "runs_per_task": 1
+}

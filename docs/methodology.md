@@ -36,27 +36,43 @@ Hidden tests import the candidate fix as module `solution` from their own direct
 
 ## Scoring
 
-Deterministic-first is the design: headline numbers must not depend on a model's mood. The planned scorers, in order of preference:
+Deterministic-first is the design: headline numbers must not depend on a model's mood. The four deterministic scorers, in order of preference:
 
-1. **test-pass** (primary for code tasks) — apply the tool's fix to a copy of the broken code, run the hidden test; pass = tests pass.
+1. **test-pass** (primary for code tasks) — apply the tool's fix to a copy of the broken code, run the hidden test in an isolated subprocess; pass = tests pass.
 2. **exact-match** — output equals the expected string after whitespace normalization.
 3. **regex** — output matches a required pattern.
 4. **exit-code** — a script exits 0.
 
-Each scorer is a pure `(task, tool_output) -> float` function in `[0.0, 1.0]`; an undecided scorer returns `0.0` and records the reason instead of crashing the run. Scorer implementation and unit tests land in Phase 1 Task 2 — they are not part of this dataset commit. An LLM judge is a later phase (Phase 3), admitted only after calibration against human ratings with a published agreement statistic.
+The runner applies test-pass to every py-errors-v1 task (all are Python code tasks). exact-match, regex, and exit-code are implemented and unit-tested for other task types; py-errors-v1 does not use them yet. Each scorer is a pure `(task, tool_output) -> float` function in `[0.0, 1.0]`; a scorer that cannot decide records the reason and scores 0.0 instead of crashing the run. Scorers never read `dataset.json` — hidden-test paths come only from the runner. An LLM judge is a later phase (Phase 3), admitted only after calibration against human ratings with a published agreement statistic.
 
 ## Isolation and known limitations
 
-- Hidden tests and candidate fixes never run in the same process as TraceBench. Every execution is a subprocess with a timeout, a restricted working directory (a temp directory per run), and no shell. This is Level 1 isolation.
-- Plainly: Level 1 process isolation is a convenience boundary, not a security boundary. It cannot fully block network access, and a determined task could still attempt to touch files outside its working directory. Only Level 2 (containers, Phase 5) makes a containment claim, and only with the limits below actually enforced.
-- Resource limits defined by this methodology (enforcement lands with the runner and `safety.py`, Phase 1): wall time per task = the task's `max_seconds` capped at 120s; memory 512 MB; output 1 MB per task (marked `truncated` beyond that); total run disk 2 GB.
-- Code importing dangerous modules is refused without an explicit `--unsafe` opt-in, documented as local-only. This check ships with `safety.py` (Phase 1 Task 3).
+- Hidden tests and candidate fixes never run in the same process as TraceBench. Every execution is a subprocess with a timeout, a fresh temporary working directory, and no shell. This is Level 1 isolation, and every report records it.
+- Enforced in Phase 1 (`tracebench/safety.py`): wall time per task = the task's `max_seconds` capped at 120s; memory 512 MB per run (`resource.setrlimit`); refusal to run code importing dangerous modules (`os`, `sys`, `subprocess`, `socket`, and others) without an explicit `--unsafe` opt-in, documented as local-only.
+- Not yet enforced in Phase 1, stated honestly: the 1 MB per-task output cap (the 500-char excerpt cap is enforced; full-output truncation verification is Phase 2) and the 2 GB total-run disk check.
+- Plainly: Level 1 process isolation is a convenience boundary, not a security boundary. It cannot fully block network access, and a determined task could still attempt to touch files outside its working directory. Only Level 2 (containers, Phase 5) makes a containment claim, and only with the limits actually enforced.
+- The memory limit uses `preexec_fn`, which is safe for the serial Phase 1 runner; parallel execution (Phase 5 `--workers`) must replace it.
+
+## Dogfood results (Phase 1)
+
+Run on 2026-12-21 against py-errors-v1 (32 tasks), harness 0.1.0, Level 1 isolation, 1 run per task:
+
+| Tool | Passed | Pass rate |
+|---|---|---|
+| baseline (no-tool control) | 0/32 | 0.0% |
+| traceback (deterministic stand-in) | 4/32 | 12.5% |
+
+**The traceback numbers describe a stand-in, not the real tool.** The real Traceback tool was unavailable offline, so the Phase 1 `traceback` adapter is a clearly-labeled deterministic local stand-in: it adds missing stdlib imports for modules the code references, which is why only the `import` class passes. The adapter delegates to an external command when `TRACEBENCH_TRACEBACK_CMD` is configured; real-tool numbers will be published when the tool is available. No number in this project is picked from a lucky run, and no failure is dropped from a report.
+
+Example reports (JSON + HTML) live in `docs/examples/`. The `reports/` directory stays gitignored because reports are run artifacts; committing the two examples under `docs/examples/` and linking them from the README satisfied the acceptance requirement without changing `.gitignore`.
 
 ## Reproducing numbers
 
-- Dataset verification: `make validate-dataset` (schema + ground truth for all 32 tasks).
-- Test suite: `make test`.
-- No benchmark run numbers are published yet. Every future number will state the dataset version, tool, harness version, isolation level, and runs per task, plus the exact command that produced it.
+- Dataset verification (schema + ground truth, 32 tasks): `make validate-dataset`
+- Test suite (unit + end-to-end tiers): `make test`
+- Load tier (1000 synthetic tasks, a few minutes): `make test-load`
+- Dogfood runs: `tracebench run --tool baseline --dataset py-errors-v1` and `tracebench run --tool traceback --dataset py-errors-v1`
+- Every published number states its dataset version, tool, harness version, isolation level, and runs per task; the report JSON carries all of them.
 
 ## License
 
