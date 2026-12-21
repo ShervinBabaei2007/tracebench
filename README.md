@@ -32,7 +32,7 @@ Each task pairs broken Python code with a hidden test that fails on the broken c
 
 ## Example reports
 
-- [baseline (no-tool control)](docs/examples/baseline-py-errors-v1.html) · [traceback stand-in](docs/examples/traceback-py-errors-v1.html) — JSON alongside each.
+- [baseline (no-tool control)](docs/examples/baseline-py-errors-v1.html) · [traceback stand-in](docs/examples/traceback-py-errors-v1.html) · [leaderboard](docs/examples/leaderboard.html) — JSON alongside each report; regenerate the leaderboard with `tracebench report --html leaderboard.html`.
 
 ## Docs
 

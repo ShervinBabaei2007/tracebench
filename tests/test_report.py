@@ -1,11 +1,14 @@
-"""Tests for report building: JSON schema, field order, and HTML content."""
+"""Tests for report building: JSON schema, field order, HTML, leaderboard."""
 
 import json
+
+import pytest
 
 from tracebench import __version__
 from tracebench.models import Dataset, Result, Task
 from tracebench.report import build_report, pass_rates_by_class, render_html_report
-from tracebench.report import write_json_report
+from tracebench.report import leaderboard_entries, load_reports, render_leaderboard_html
+from tracebench.report import ReportError, write_json_report
 
 EXPECTED_KEY_ORDER = [
     "dataset_version",
@@ -91,3 +94,74 @@ def test_html_report_shows_wilson_intervals():
     html = render_html_report(report, dataset)
     assert "100.0% [" in html
     assert "0.0% [" in html
+
+
+def make_report_payload(tool="stub", passed_count=1, total=2):
+    """Return a minimal valid report payload for leaderboard tests."""
+    results = []
+    for index in range(total):
+        passed = index < passed_count
+        results.append({
+            "task_id": f"py-{index + 1:04d}",
+            "tool": tool,
+            "passed": passed,
+            "score": 1.0 if passed else 0.0,
+            "scorer_name": "test_pass",
+            "seconds": 0.1,
+            "output_excerpt": "excerpt",
+            "error": "",
+        })
+    return {
+        "dataset_version": "fixture-v1",
+        "tool": tool,
+        "created_at": "2026-12-21T00:00:00+00:00",
+        "harness_version": __version__,
+        "isolation_level": "level-1",
+        "results": results,
+        "pass_rate_by_class": {},
+        "runs_per_task": 1,
+    }
+
+
+def test_load_reports_refuses_malformed_json(tmp_path):
+    (tmp_path / "bad.json").write_text("{not json")
+    with pytest.raises(ReportError, match="not a readable JSON report"):
+        load_reports(tmp_path)
+
+
+def test_load_reports_refuses_missing_fields(tmp_path):
+    payload = make_report_payload()
+    del payload["isolation_level"]
+    (tmp_path / "partial.json").write_text(json.dumps(payload))
+    with pytest.raises(ReportError, match="isolation_level"):
+        load_reports(tmp_path)
+
+
+def test_load_reports_missing_directory_names_the_fix(tmp_path):
+    with pytest.raises(ReportError, match="Run 'tracebench run' first"):
+        load_reports(tmp_path / "nope")
+
+
+def test_leaderboard_entries_carry_intervals_and_label_stand_ins():
+    reports = [
+        make_report_payload(tool="traceback"),
+        make_report_payload(tool="baseline", passed_count=0),
+    ]
+    entries = leaderboard_entries(reports)
+    labels = [entry["tool_label"] for entry in entries]
+    assert labels[0] == "traceback (stand-in)"
+    assert "baseline" in labels
+    for entry in entries:
+        assert "% [" in entry["rate"]
+    stand_in = entries[0]
+    assert "stand-in" in stand_in["note"]
+
+
+def test_leaderboard_html_is_accessible_and_self_contained():
+    entries = leaderboard_entries([make_report_payload()])
+    html = render_leaderboard_html(entries)
+    assert 'lang="en"' in html
+    assert "<caption>" in html
+    assert '<th scope="col">' in html
+    assert "<script" not in html
+    assert "<link" not in html

@@ -8,7 +8,15 @@ from pathlib import Path
 from tracebench import __version__
 from tracebench.adapters import ADAPTERS, available_adapter_names
 from tracebench.dataset import DatasetError, list_dataset_versions, load_dataset
-from tracebench.report import build_report, render_html_report, write_json_report
+from tracebench.report import (
+    ReportError,
+    build_report,
+    leaderboard_entries,
+    load_reports,
+    render_html_report,
+    render_leaderboard_html,
+    write_json_report,
+)
 from tracebench.runner import run_dataset
 from tracebench.scorers.deterministic import test_pass
 from tracebench.stats import format_rate_with_interval
@@ -51,6 +59,19 @@ def build_parser():
     )
 
     subcommands.add_parser("datasets", help="List available dataset versions.")
+
+    report_parser = subcommands.add_parser(
+        "report",
+        help="Generate a static leaderboard HTML page from report JSON files.",
+    )
+    report_parser.add_argument(
+        "--reports-dir",
+        default="reports",
+        help="Directory containing report JSON files (default: reports/).",
+    )
+    report_parser.add_argument(
+        "--html", required=True, help="Output path for the leaderboard HTML file."
+    )
     return parser
 
 
@@ -108,12 +129,35 @@ def _cmd_run(args):
     return 0
 
 
+def _cmd_report(args):
+    """Generate a static leaderboard HTML page from the report JSON files."""
+    try:
+        reports = load_reports(Path(args.reports_dir))
+    except ReportError as exc:
+        print(f"Report error: {exc}", file=sys.stderr)
+        return 1
+    if not reports:
+        print(
+            f"No report JSON files in {args.reports_dir}. Run 'tracebench run' first.",
+            file=sys.stderr,
+        )
+        return 1
+    out_path = Path(args.html)
+    out_path.parent.mkdir(parents=True, exist_ok=True)
+    html = render_leaderboard_html(leaderboard_entries(reports))
+    out_path.write_text(html, encoding="utf-8")
+    print(f"Leaderboard written: {out_path}")
+    return 0
+
+
 def main(argv=None):
     """Parse arguments and dispatch the requested command."""
     args = build_parser().parse_args(argv)
     try:
         if args.command == "datasets":
             return _cmd_datasets()
+        if args.command == "report":
+            return _cmd_report(args)
         return _cmd_run(args)
     except DatasetError as exc:
         print(f"Dataset error: {exc} Fix the dataset files and retry.", file=sys.stderr)

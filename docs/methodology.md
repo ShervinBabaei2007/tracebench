@@ -81,12 +81,20 @@ Every published number carries a 95% Wilson score interval, computed in one plac
 
 Example reports (JSON + HTML) live in `docs/examples/`. The `reports/` directory stays gitignored because reports are run artifacts; committing the two examples under `docs/examples/` and linking them from the README satisfied the acceptance requirement without changing `.gitignore`.
 
+## Leaderboard (Phase 4)
+
+- `tracebench report --html leaderboard.html` generates a static, self-contained leaderboard from the report JSON files — no server, no database, no JavaScript framework (spec §24 governs; it supersedes the "(React)" mention in §8, decision recorded in CHANGELOG.md).
+- Every rate carries a 95% Wilson interval; the generator refuses malformed or incomplete reports, and stand-in tools are labeled from the adapter registry.
+- Accessibility and performance budgets met: semantic tables with captions and scoped headers, `lang` attribute, zero external requests, page far below the 200 KB budget.
+- Pending: comparing ≥3 tools needs more real tools — tool selection is an owner decision (spec §18).
+
 ## Reproducing numbers
 
 - Dataset verification (schema + ground truth, 32 tasks): `make validate-dataset`
 - Test suite (unit + end-to-end tiers): `make test`
 - Load tier (1000 synthetic tasks, a few minutes): `make test-load`
 - Dogfood runs: `tracebench run --tool baseline --dataset py-errors-v1` and `tracebench run --tool traceback --dataset py-errors-v1`
+- Leaderboard: `tracebench report --html leaderboard.html`
 - Every published number states its dataset version, tool, harness version, isolation level, and runs per task; the report JSON carries all of them.
 
 ## License

@@ -8,8 +8,23 @@ from pathlib import Path
 from jinja2 import Environment, FileSystemLoader
 
 from tracebench import __version__, safety
+from tracebench.adapters import ADAPTERS
 from tracebench.models import Dataset, Report
 from tracebench.stats import format_rate_with_interval
+
+REQUIRED_REPORT_FIELDS = (
+    "dataset_version",
+    "tool",
+    "created_at",
+    "harness_version",
+    "isolation_level",
+    "results",
+    "runs_per_task",
+)
+
+
+class ReportError(Exception):
+    """Raised when report files cannot be used to build a leaderboard."""
 
 
 def _class_counts(dataset, results):
@@ -76,3 +91,61 @@ def render_html_report(report, dataset, tool_note=""):
         overall_display=format_rate_with_interval(overall_passed, overall_total),
         tool_note=tool_note,
     )
+
+
+def load_reports(reports_dir):
+    """Load every report JSON in the directory, refusing malformed files."""
+    root = Path(reports_dir)
+    if not root.is_dir():
+        raise ReportError(
+            f"Reports directory not found: {root}. Run 'tracebench run' first."
+        )
+    reports = []
+    for path in sorted(root.glob("*.json")):
+        try:
+            payload = json.loads(path.read_text(encoding="utf-8"))
+        except (json.JSONDecodeError, OSError) as exc:
+            raise ReportError(f"{path} is not a readable JSON report: {exc}") from exc
+        missing = [field for field in REQUIRED_REPORT_FIELDS if field not in payload]
+        if missing:
+            raise ReportError(f"{path} is missing report fields: {', '.join(missing)}")
+        reports.append(payload)
+    return reports
+
+
+def leaderboard_entries(reports):
+    """Build leaderboard rows with Wilson intervals; stand-ins are labeled."""
+    entries = []
+    for payload in reports:
+        results = payload["results"]
+        total = len(results)
+        passed = sum(1 for result in results if result["passed"])
+        adapter_cls = ADAPTERS.get(payload["tool"])
+        stand_in = adapter_cls is not None and bool(adapter_cls.stand_in_note)
+        tool_label = f"{payload['tool']} (stand-in)" if stand_in else payload["tool"]
+        note = adapter_cls.stand_in_note if stand_in else ""
+        entries.append({
+            "tool_label": tool_label,
+            "dataset": payload["dataset_version"],
+            "passed": passed,
+            "total": total,
+            "rate": format_rate_with_interval(passed, total),
+            "date": payload["created_at"],
+            "isolation": payload["isolation_level"],
+            "note": note,
+        })
+
+    def sort_key(entry):
+        rate = entry["passed"] / entry["total"] if entry["total"] else 0.0
+        return (-rate, entry["tool_label"])
+
+    entries.sort(key=sort_key)
+    return entries
+
+
+def render_leaderboard_html(entries):
+    """Render the leaderboard as a single self-contained HTML page."""
+    template_dir = Path(__file__).parent / "templates"
+    env = Environment(loader=FileSystemLoader(template_dir), autoescape=True)
+    template = env.get_template("leaderboard.html.j2")
+    return template.render(entries=entries)

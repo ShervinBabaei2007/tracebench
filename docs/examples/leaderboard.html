@@ -1,0 +1,64 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TraceBench leaderboard</title>
+<style>
+body { font-family: system-ui, sans-serif; margin: 2rem auto; max-width: 64rem;
+       color: #1a1a1a; background: #ffffff; line-height: 1.5; padding: 0 1rem; }
+h1 { font-size: 1.6rem; }
+.meta { color: #333333; }
+table { border-collapse: collapse; width: 100%; margin: 0.5rem 0; }
+caption { text-align: left; font-weight: bold; padding: 0.4rem 0; }
+th, td { border: 1px solid #444444; padding: 0.4rem 0.6rem; text-align: left;
+         vertical-align: top; }
+th { background: #f0f0f0; }
+</style>
+</head>
+<body>
+<h1>TraceBench leaderboard</h1>
+<p class="meta">
+Generated from 2 report file(s). Every rate carries a
+95% Wilson score interval; stand-in tools are labeled as such. Numbers on
+this page come only from real runs.
+</p>
+<table>
+<caption>Tool comparison on curated datasets</caption>
+<thead>
+<tr>
+<th scope="col">Tool</th>
+<th scope="col">Dataset</th>
+<th scope="col">Passed</th>
+<th scope="col">Pass rate (95% Wilson)</th>
+<th scope="col">Run date</th>
+<th scope="col">Isolation</th>
+<th scope="col">Notes</th>
+</tr>
+</thead>
+<tbody>
+
+<tr>
+<td>traceback (stand-in)</td>
+<td>py-errors-v1</td>
+<td>4/32</td>
+<td>12.5% [5.0%-28.1%]</td>
+<td>2026-12-21T20:43:25+00:00</td>
+<td>level-1</td>
+<td>The traceback adapter ran as a deterministic local stand-in: the real Traceback tool was unavailable offline, so these numbers describe the stand-in, not the real tool.</td>
+</tr>
+
+<tr>
+<td>baseline</td>
+<td>py-errors-v1</td>
+<td>0/32</td>
+<td>0.0% [0.0%-10.7%]</td>
+<td>2026-12-21T20:43:20+00:00</td>
+<td>level-1</td>
+<td>—</td>
+</tr>
+
+</tbody>
+</table>
+</body>
+</html>
