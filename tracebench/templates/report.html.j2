@@ -74,6 +74,7 @@ Task failures are data, not harness errors; every failure is listed below.
 <th scope="col">Task</th>
 <th scope="col">Error class</th>
 <th scope="col">Result</th>
+<th scope="col">Scorer</th>
 <th scope="col">Seconds</th>
 <th scope="col">Excerpt</th>
 </tr>
@@ -91,6 +92,7 @@ Task failures are data, not harness errors; every failure is listed below.
 {%- endif -%}
 {%- if result.error %} <span class="meta">({{ result.error }})</span>{% endif -%}
 </td>
+<td>{{ result.scorer_name or "—" }}</td>
 <td>{{ result.seconds }}</td>
 <td>{% if result.output_excerpt %}<pre>{{ result.output_excerpt }}</pre>{% else %}&mdash;{% endif %}</td>
 </tr>

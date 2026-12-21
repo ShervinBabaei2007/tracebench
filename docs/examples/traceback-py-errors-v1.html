@@ -27,7 +27,7 @@ pre { white-space: pre-wrap; word-break: break-word; background: #f7f7f7;
 <p class="meta">
 Tool: <strong>traceback</strong> ·
 Dataset: <strong>py-errors-v1</strong> ·
-Date: 2026-12-21T20:39:31+00:00 ·
+Date: 2026-12-21T20:43:25+00:00 ·
 Harness: 0.1.0 ·
 Isolation: level-1 ·
 Runs per task: 1
@@ -123,6 +123,7 @@ Task failures are data, not harness errors; every failure is listed below.
 <th scope="col">Task</th>
 <th scope="col">Error class</th>
 <th scope="col">Result</th>
+<th scope="col">Scorer</th>
 <th scope="col">Seconds</th>
 <th scope="col">Excerpt</th>
 </tr>
@@ -133,7 +134,8 @@ Task failures are data, not harness errors; every failure is listed below.
 <td>py-0001</td>
 <td>nonetype</td>
 <td><span class="fail">&#10007; fail</span></td>
-<td>0.156</td>
+<td>test_pass</td>
+<td>0.158</td>
 <td><pre>def average(numbers):
     total = 0
     for n in numbers:
@@ -146,7 +148,8 @@ Task failures are data, not harness errors; every failure is listed below.
 <td>py-0002</td>
 <td>nonetype</td>
 <td><span class="fail">&#10007; fail</span></td>
-<td>0.166</td>
+<td>test_pass</td>
+<td>0.17</td>
 <td><pre>def format_name(name):
     if name:
         return name.strip().title()
@@ -157,7 +160,8 @@ Task failures are data, not harness errors; every failure is listed below.
 <td>py-0003</td>
 <td>nonetype</td>
 <td><span class="fail">&#10007; fail</span></td>
-<td>0.162</td>
+<td>test_pass</td>
+<td>0.159</td>
 <td><pre>def city_of(address):
     geo = address.get(&#34;geo&#34;)
     return geo[&#34;city&#34;]
@@ -168,7 +172,8 @@ Task failures are data, not harness errors; every failure is listed below.
 <td>py-0004</td>
 <td>nonetype</td>
 <td><span class="fail">&#10007; fail</span></td>
-<td>0.166</td>
+<td>test_pass</td>
+<td>0.162</td>
 <td><pre>def clamp(value, low, high):
     if value &lt; low:
         return low
@@ -181,7 +186,8 @@ Task failures are data, not harness errors; every failure is listed below.
 <td>py-0005</td>
 <td>off-by-one</td>
 <td><span class="fail">&#10007; fail</span></td>
-<td>0.162</td>
+<td>test_pass</td>
+<td>0.158</td>
 <td><pre>def total(numbers):
     result = 0
     for i in range(len(numbers) - 1):
@@ -194,7 +200,8 @@ Task failures are data, not harness errors; every failure is listed below.
 <td>py-0006</td>
 <td>off-by-one</td>
 <td><span class="fail">&#10007; fail</span></td>
-<td>0.171</td>
+<td>test_pass</td>
+<td>0.162</td>
 <td><pre>def count_vowels(text):
     count = 0
     for i in range(1, len(text)):
@@ -208,7 +215,8 @@ Task failures are data, not harness errors; every failure is listed below.
 <td>py-0007</td>
 <td>off-by-one</td>
 <td><span class="fail">&#10007; fail</span></td>
-<td>0.16</td>
+<td>test_pass</td>
+<td>0.161</td>
 <td><pre>def row_sum(n):
     result = 0
     for i in range(1, n):
@@ -221,7 +229,8 @@ Task failures are data, not harness errors; every failure is listed below.
 <td>py-0008</td>
 <td>off-by-one</td>
 <td><span class="fail">&#10007; fail</span></td>
-<td>0.158</td>
+<td>test_pass</td>
+<td>0.159</td>
 <td><pre>def factorial(n):
     result = 1
     i = 1
@@ -236,7 +245,8 @@ Task failures are data, not harness errors; every failure is listed below.
 <td>py-0009</td>
 <td>import</td>
 <td><span class="pass">&#10003; pass</span></td>
-<td>0.154</td>
+<td>test_pass</td>
+<td>0.157</td>
 <td><pre>import math
 def circle_area(radius):
     return math.pi * radius ** 2
@@ -247,7 +257,8 @@ def circle_area(radius):
 <td>py-0010</td>
 <td>import</td>
 <td><span class="pass">&#10003; pass</span></td>
-<td>0.151</td>
+<td>test_pass</td>
+<td>0.156</td>
 <td><pre>import math
 from math import sqrt
 
@@ -261,7 +272,8 @@ def hypotenuse(a, b):
 <td>py-0011</td>
 <td>import</td>
 <td><span class="pass">&#10003; pass</span></td>
-<td>0.156</td>
+<td>test_pass</td>
+<td>0.16</td>
 <td><pre>import collections
 def most_common(items):
     counter = collections.Counter(items)
@@ -273,6 +285,7 @@ def most_common(items):
 <td>py-0012</td>
 <td>import</td>
 <td><span class="pass">&#10003; pass</span></td>
+<td>test_pass</td>
 <td>0.153</td>
 <td><pre>import re
 def is_digits(text):
@@ -284,7 +297,8 @@ def is_digits(text):
 <td>py-0013</td>
 <td>type-error</td>
 <td><span class="fail">&#10007; fail</span></td>
-<td>0.162</td>
+<td>test_pass</td>
+<td>0.164</td>
 <td><pre>def age_line(name, age):
     return &#34;Hello &#34; + name + &#34;, you are &#34; + age + &#34; years old.&#34;
 </pre></td>
@@ -294,6 +308,7 @@ def is_digits(text):
 <td>py-0014</td>
 <td>type-error</td>
 <td><span class="fail">&#10007; fail</span></td>
+<td>test_pass</td>
 <td>0.159</td>
 <td><pre>def repeat(text, count):
     return text + count
@@ -304,6 +319,7 @@ def is_digits(text):
 <td>py-0015</td>
 <td>type-error</td>
 <td><span class="fail">&#10007; fail</span></td>
+<td>test_pass</td>
 <td>0.157</td>
 <td><pre>def digit_sum(number):
     total = 0
@@ -317,7 +333,8 @@ def is_digits(text):
 <td>py-0016</td>
 <td>type-error</td>
 <td><span class="fail">&#10007; fail</span></td>
-<td>0.156</td>
+<td>test_pass</td>
+<td>0.166</td>
 <td><pre>def total_prices(prices):
     return sum(prices)
 </pre></td>
@@ -327,7 +344,8 @@ def is_digits(text):
 <td>py-0017</td>
 <td>async-misuse</td>
 <td><span class="fail">&#10007; fail</span></td>
-<td>0.183</td>
+<td>test_pass</td>
+<td>0.175</td>
 <td><pre>async def double(x):
     return x * 2
 
@@ -342,7 +360,8 @@ async def quadruple(x):
 <td>py-0018</td>
 <td>async-misuse</td>
 <td><span class="fail">&#10007; fail</span></td>
-<td>0.164</td>
+<td>test_pass</td>
+<td>0.156</td>
 <td><pre>import asyncio
 
 
@@ -361,7 +380,8 @@ async def run_all(values):
 <td>py-0019</td>
 <td>async-misuse</td>
 <td><span class="fail">&#10007; fail</span></td>
-<td>0.18</td>
+<td>test_pass</td>
+<td>0.185</td>
 <td><pre>async def produce():
     for i in range(3):
         yield i
@@ -379,7 +399,8 @@ async def collect():
 <td>py-0020</td>
 <td>async-misuse</td>
 <td><span class="fail">&#10007; fail</span></td>
-<td>0.179</td>
+<td>test_pass</td>
+<td>0.176</td>
 <td><pre>import asyncio
 
 
@@ -396,7 +417,8 @@ async def outer():
 <td>py-0021</td>
 <td>index</td>
 <td><span class="fail">&#10007; fail</span></td>
-<td>0.157</td>
+<td>test_pass</td>
+<td>0.16</td>
 <td><pre>def last_item(items):
     return items[len(items)]
 </pre></td>
@@ -406,7 +428,8 @@ async def outer():
 <td>py-0022</td>
 <td>index</td>
 <td><span class="fail">&#10007; fail</span></td>
-<td>0.168</td>
+<td>test_pass</td>
+<td>0.159</td>
 <td><pre>def swap_ends(items):
     first = items[0]
     items[0] = items[len(items)]
@@ -419,7 +442,8 @@ async def outer():
 <td>py-0023</td>
 <td>index</td>
 <td><span class="fail">&#10007; fail</span></td>
-<td>0.16</td>
+<td>test_pass</td>
+<td>0.161</td>
 <td><pre>def row_total(grid, row):
     total = 0
     for col in range(len(grid[row])):
@@ -432,7 +456,8 @@ async def outer():
 <td>py-0024</td>
 <td>index</td>
 <td><span class="fail">&#10007; fail</span></td>
-<td>0.16</td>
+<td>test_pass</td>
+<td>0.169</td>
 <td><pre>def average_pair(pairs):
     total = 0
     for pair in pairs:
@@ -445,7 +470,8 @@ async def outer():
 <td>py-0025</td>
 <td>syntax</td>
 <td><span class="fail">&#10007; fail</span></td>
-<td>0.23</td>
+<td>test_pass</td>
+<td>0.235</td>
 <td><pre>def area(width, height)
     return width * height
 </pre></td>
@@ -455,7 +481,8 @@ async def outer():
 <td>py-0026</td>
 <td>syntax</td>
 <td><span class="fail">&#10007; fail</span></td>
-<td>0.227</td>
+<td>test_pass</td>
+<td>0.229</td>
 <td><pre>def totals(values):
     return sum([v * 2 for v in values)
 </pre></td>
@@ -465,7 +492,8 @@ async def outer():
 <td>py-0027</td>
 <td>syntax</td>
 <td><span class="fail">&#10007; fail</span></td>
-<td>0.235</td>
+<td>test_pass</td>
+<td>0.234</td>
 <td><pre>items = [1, 2, 3
 total = sum(items)
 </pre></td>
@@ -475,7 +503,8 @@ total = sum(items)
 <td>py-0028</td>
 <td>syntax</td>
 <td><span class="fail">&#10007; fail</span></td>
-<td>0.236</td>
+<td>test_pass</td>
+<td>0.24</td>
 <td><pre>def count_up(n):
     result = 0
     for i in range(n):
@@ -488,7 +517,8 @@ total = sum(items)
 <td>py-0029</td>
 <td>logic</td>
 <td><span class="fail">&#10007; fail</span></td>
-<td>0.157</td>
+<td>test_pass</td>
+<td>0.158</td>
 <td><pre>def is_passing(score, threshold):
     return score &gt; threshold
 </pre></td>
@@ -498,7 +528,8 @@ total = sum(items)
 <td>py-0030</td>
 <td>logic</td>
 <td><span class="fail">&#10007; fail</span></td>
-<td>0.166</td>
+<td>test_pass</td>
+<td>0.159</td>
 <td><pre>def is_weekend(day):
     return day == &#34;saturday&#34; and day == &#34;sunday&#34;
 </pre></td>
@@ -508,6 +539,7 @@ total = sum(items)
 <td>py-0031</td>
 <td>logic</td>
 <td><span class="fail">&#10007; fail</span></td>
+<td>test_pass</td>
 <td>0.161</td>
 <td><pre>def discount(price):
     if price &gt; 100:
@@ -520,7 +552,8 @@ total = sum(items)
 <td>py-0032</td>
 <td>logic</td>
 <td><span class="fail">&#10007; fail</span></td>
-<td>0.158</td>
+<td>test_pass</td>
+<td>0.157</td>
 <td><pre>def percent(part, whole):
     return (whole / part) * 100
 </pre></td>

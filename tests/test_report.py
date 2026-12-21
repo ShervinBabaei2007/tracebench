@@ -68,6 +68,7 @@ def test_html_report_contains_class_table_and_failures_section():
     html = render_html_report(report, dataset, tool_note="stand-in note")
     assert "<caption>Pass rate per error class</caption>" in html
     assert '<th scope="col">' in html
+    assert '<th scope="col">Scorer</th>' in html
     assert "<h2>Failures</h2>" in html
     assert "py-0002" in html
     assert "stand-in note" in html

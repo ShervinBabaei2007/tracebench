@@ -52,6 +52,12 @@ The runner applies test-pass to every py-errors-v1 task (all are Python code tas
 - Known gaps, stated honestly: the `truncated` flag is set on capped runs but not yet surfaced in report JSON (the report schema is fixed by the spec); the 2 GB total-run disk check is not implemented; the memory limit uses `preexec_fn`, which is safe for the serial runner but must be replaced before parallel `--workers` execution.
 - Plainly: Level 1 process isolation is a convenience boundary, not a security boundary. It cannot fully block network access, and a determined task could still attempt to touch files outside its working directory. Only Level 2 (containers) makes a containment claim, and only with the limits actually enforced.
 
+## Judge scorer (Phase 3 — implemented, dormant until calibrated)
+
+- `tracebench/scorers/judge.py` implements the judge: pinned prompt version (`judge-prompt-v1`), local-first delegation via `TRACEBENCH_JUDGE_CMD` (stdin = judge prompt, stdout = JSON verdict), malformed or out-of-range verdicts raise `judge_error` and are never silently scored, timeouts retry twice then mark the judge unavailable, a budget cap via `TRACEBENCH_JUDGE_BUDGET_USD` (unset = no cap with a one-time warning; exhausted = judge scoring stops with `judge_stopped: budget_exhausted` while deterministic scoring continues), per-call usage logging (`runs/<id>/judge-usage.jsonl`), and a `.judge-cache/` cache keyed on prompt + output + model + harness version (a harness version change invalidates the whole cache).
+- **The judge is dormant in runs:** calibration requires ≥50 human ratings on judge-scored outputs plus a published agreement statistic (Cohen's κ) before first use — a human task that has not happened yet. Deterministic scores remain the headline; the report's Scorer column separates deterministic from judge scores visually.
+- Cloud API use is an explicit, owner-approved opt-in; API keys live in environment variables only (`TRACEBENCH_JUDGE_API_KEY`), never in code, fixtures, reports, or logs.
+
 ## Hardening (Phase 2)
 
 - **Timeouts:** a hanging task is recorded (`error="timeout"`) and the run continues — verified by runner and E2E tests.
