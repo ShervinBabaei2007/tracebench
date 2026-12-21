@@ -1,11 +1,14 @@
 """Command-line entry point for TraceBench."""
 
 import argparse
+import json
+import os
 import sys
+from datetime import datetime, timezone
 from functools import partial
 from pathlib import Path
 
-from tracebench import __version__
+from tracebench import __version__, safety
 from tracebench.adapters import ADAPTERS, available_adapter_names
 from tracebench.dataset import DatasetError, list_dataset_versions, load_dataset
 from tracebench.report import (
@@ -57,6 +60,25 @@ def build_parser():
         action="store_true",
         help="Allow dangerous-module imports in tool output. Local-only opt-in.",
     )
+    run_parser.add_argument(
+        "--workers",
+        type=int,
+        default=1,
+        help="Parallel task workers (default: 1).",
+    )
+    run_parser.add_argument(
+        "--runs",
+        type=int,
+        default=1,
+        help="Runs per task for nondeterministic tools (default: 1, minimum 1).",
+    )
+    run_parser.add_argument(
+        "--isolation",
+        type=int,
+        choices=(1, 2),
+        default=1,
+        help="1 = subprocess isolation (default); 2 = Docker container.",
+    )
 
     subcommands.add_parser("datasets", help="List available dataset versions.")
 
@@ -87,13 +109,33 @@ def _cmd_datasets():
     return 0
 
 
-def _cmd_run(args):
-    """Run one tool against one dataset and write both report formats."""
+def _validate_run_args(args):
+    """Return a non-zero exit code for invalid run options, else None."""
+    if args.workers < 1:
+        print(
+            "--workers must be at least 1. Pass a positive integer, e.g. --workers 4.",
+            file=sys.stderr,
+        )
+        return 2
+    if args.runs < 1:
+        print(
+            "--runs must be at least 1. Pass a positive integer, e.g. --runs 3.",
+            file=sys.stderr,
+        )
+        return 2
     if args.tool not in ADAPTERS:
         names = ", ".join(available_adapter_names())
         print(
             f"Unknown tool '{args.tool}'. Available tools: {names}. "
             f"See 'tracebench run --help' for usage.",
+            file=sys.stderr,
+        )
+        return 2
+    if args.isolation == 2 and not safety.isolation_ready():
+        print(
+            f"Level 2 isolation requires Docker and the image '{safety.CONTAINER_IMAGE}'. "
+            f"Build it with: docker build -t {safety.CONTAINER_IMAGE} "
+            f"-f {safety.CONTAINER_DOCKERFILE} . Or run with --isolation 1.",
             file=sys.stderr,
         )
         return 2
@@ -106,13 +148,53 @@ def _cmd_run(args):
             file=sys.stderr,
         )
         return 2
+    return None
 
+
+def _write_manifest(args, dataset, adapter, started_at, finished_at, tasks_run):
+    """Write runs/<id>/manifest.json capturing this run's conditions."""
+    run_id = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    manifest = {
+        "run_id": run_id,
+        "harness_version": __version__,
+        "dataset_version": dataset.version,
+        "tool": adapter.name,
+        "isolation_level": f"level-{args.isolation}",
+        "workers": args.workers,
+        "runs_per_task": args.runs,
+        "judge_budget_usd": os.environ.get("TRACEBENCH_JUDGE_BUDGET_USD", "unset"),
+        "started_at": started_at,
+        "finished_at": finished_at,
+        "python_version": sys.version.split()[0],
+        "platform": sys.platform,
+        "tasks_run": tasks_run,
+    }
+    manifest_dir = Path("runs") / run_id
+    manifest_dir.mkdir(parents=True, exist_ok=True)
+    (manifest_dir / "manifest.json").write_text(
+        json.dumps(manifest, indent=2) + "\n", encoding="utf-8"
+    )
+    return run_id
+
+
+def _cmd_run(args):
+    """Run one tool against one dataset and write both report formats."""
+    invalid = _validate_run_args(args)
+    if invalid is not None:
+        return invalid
     dataset_dir = DATASETS_ROOT / args.dataset
     dataset = load_dataset(dataset_dir)
     adapter = ADAPTERS[args.tool]()
-    scorer = partial(test_pass, dataset_root=dataset_dir, unsafe=args.unsafe)
-    results = run_dataset(dataset, adapter, scorer)
-    report = build_report(dataset, adapter.name, results)
+    scorer = partial(
+        test_pass, dataset_root=dataset_dir, unsafe=args.unsafe, isolation=args.isolation
+    )
+    started_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    results = run_dataset(dataset, adapter, scorer, workers=args.workers, runs=args.runs)
+    finished_at = datetime.now(timezone.utc).isoformat(timespec="seconds")
+    report = build_report(
+        dataset, adapter.name, results,
+        runs_per_task=args.runs, isolation_level=f"level-{args.isolation}",
+    )
 
     report_dir = Path(args.report_dir)
     stem = f"{args.tool}-{args.dataset}"
@@ -121,10 +203,12 @@ def _cmd_run(args):
     write_json_report(report, json_path)
     tool_note = getattr(adapter, "stand_in_note", "")
     html_path.write_text(render_html_report(report, dataset, tool_note), encoding="utf-8")
+    run_id = _write_manifest(args, dataset, adapter, started_at, finished_at, len(results))
 
     passed = sum(1 for result in results if result.passed)
     total = len(results)
     print(f"Reports written: {json_path} and {html_path}")
+    print(f"Manifest written: runs/{run_id}/manifest.json")
     print(f"Pass rate: {passed}/{total} tasks ({format_rate_with_interval(passed, total)}).")
     return 0
 
@@ -162,9 +246,19 @@ def main(argv=None):
     except DatasetError as exc:
         print(f"Dataset error: {exc} Fix the dataset files and retry.", file=sys.stderr)
         return 1
+    except ReportError as exc:
+        print(f"Report error: {exc}", file=sys.stderr)
+        return 1
     except OSError as exc:
         print(
             f"Harness error: {exc} Check write permissions and disk space, then retry.",
+            file=sys.stderr,
+        )
+        return 1
+    except Exception as exc:
+        print(
+            f"Harness error: {type(exc).__name__}: {exc}. Report this bug with "
+            "'tracebench --version' and the command you ran.",
             file=sys.stderr,
         )
         return 1

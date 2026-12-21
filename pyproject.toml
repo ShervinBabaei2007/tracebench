@@ -16,6 +16,9 @@ dependencies = [
 [project.optional-dependencies]
 dev = [
     "pytest==9.0.2",
+    # Release verification tooling (spec section 25 checklist).
+    "build==1.6.1",
+    "twine==6.2.0",
 ]
 
 [project.scripts]

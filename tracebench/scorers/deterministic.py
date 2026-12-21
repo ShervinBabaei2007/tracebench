@@ -20,7 +20,7 @@ def _wall_timeout(task):
     return min(task.max_seconds, safety.MAX_WALL_SECONDS)
 
 
-def test_pass(task, tool_output, *, dataset_root=None, unsafe=False):
+def test_pass(task, tool_output, *, dataset_root=None, unsafe=False, isolation=1):
     """Score 1.0 when the hidden test passes on the candidate fix, else 0.0."""
     if dataset_root is None:
         raise ScorerUndecided("no dataset root provided to resolve the hidden test path")
@@ -29,7 +29,8 @@ def test_pass(task, tool_output, *, dataset_root=None, unsafe=False):
         raise FileNotFoundError(f"hidden test file not found: {test_path}")
     test_source = test_path.read_text(encoding="utf-8")
     completed = safety.run_pytest_on_solution(
-        test_source, tool_output, _wall_timeout(task), unsafe=unsafe
+        test_source, tool_output, _wall_timeout(task),
+        unsafe=unsafe, isolation=isolation,
     )
     return 1.0 if completed.returncode == 0 else 0.0
 
@@ -56,9 +57,11 @@ def regex(task, tool_output, *, pattern=None):
     return 0.0
 
 
-def exit_code(task, tool_output, *, unsafe=False):
+def exit_code(task, tool_output, *, unsafe=False, isolation=1):
     """Score 1.0 when the tool output runs as a script and exits 0."""
-    completed = safety.run_python_script(tool_output, _wall_timeout(task), unsafe=unsafe)
+    completed = safety.run_python_script(
+        tool_output, _wall_timeout(task), unsafe=unsafe, isolation=isolation
+    )
     return 1.0 if completed.returncode == 0 else 0.0
 
 

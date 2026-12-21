@@ -2,6 +2,8 @@
 
 import subprocess
 import time
+from concurrent.futures import ThreadPoolExecutor
+from functools import partial
 
 from tracebench import safety
 from tracebench.models import Result
@@ -51,13 +53,30 @@ def _run_task(task, adapter, scorer):
     return record(output, score, score >= 1.0, "", True)
 
 
-def run_dataset(dataset, adapter, scorer):
+def _print_progress(position, total, task, result):
+    """Print the runner's per-task progress line."""
+    status = "pass" if result.passed else "fail"
+    print(f"[{position}/{total}] {task.task_id} ... {status}")
+
+
+def run_dataset(dataset, adapter, scorer, workers=1, runs=1):
     """Run every task through the adapter and scorer, printing progress."""
+    tasks = [task for task in dataset.tasks for _ in range(runs)]
+    total = len(tasks)
+    if workers <= 1:
+        results = []
+        for position, task in enumerate(tasks, start=1):
+            result = _run_task(task, adapter, scorer)
+            _print_progress(position, total, task, result)
+            results.append(result)
+        return results
+    # Each worker gets its own isolated temp working directory inside safety;
+    # progress is printed from the collecting thread, so lines never interleave.
+    run_one = partial(_run_task, adapter=adapter, scorer=scorer)
     results = []
-    total = len(dataset.tasks)
-    for position, task in enumerate(dataset.tasks, start=1):
-        result = _run_task(task, adapter, scorer)
-        status = "pass" if result.passed else "fail"
-        print(f"[{position}/{total}] {task.task_id} ... {status}")
-        results.append(result)
+    with ThreadPoolExecutor(max_workers=workers) as pool:
+        streamed = pool.map(run_one, tasks)
+        for position, (task, result) in enumerate(zip(tasks, streamed), start=1):
+            _print_progress(position, total, task, result)
+            results.append(result)
     return results
