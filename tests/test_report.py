@@ -82,3 +82,11 @@ def test_html_escapes_tool_output():
     html = render_html_report(report, dataset)
     assert "<script>" not in html
     assert "&lt;script&gt;" in html
+
+
+def test_html_report_shows_wilson_intervals():
+    dataset, results = make_dataset_and_results()
+    report = build_report(dataset, "stub", results)
+    html = render_html_report(report, dataset)
+    assert "100.0% [" in html
+    assert "0.0% [" in html

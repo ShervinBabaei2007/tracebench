@@ -38,7 +38,7 @@ Runs per task: {{ report.runs_per_task }}
 
 <h2>Summary</h2>
 <p>
-Overall pass rate: <strong>{{ "%.1f"|format(overall_rate * 100) }}%</strong>
+Overall pass rate: <strong>{{ overall_display }}</strong>
 ({{ overall_passed }} of {{ report.results | length }} tasks passed).
 Task failures are data, not harness errors; every failure is listed below.
 </p>
@@ -55,12 +55,12 @@ Task failures are data, not harness errors; every failure is listed below.
 </tr>
 </thead>
 <tbody>
-{% for cls, rate in report.pass_rate_by_class | dictsort %}
+{% for cls, stats, display in class_rows %}
 <tr>
 <td>{{ cls }}</td>
-<td>{{ class_stats[cls].passed }}</td>
-<td>{{ class_stats[cls].total }}</td>
-<td>{{ "%.1f"|format(rate * 100) }}%</td>
+<td>{{ stats.passed }}</td>
+<td>{{ stats.total }}</td>
+<td>{{ display }}</td>
 </tr>
 {% endfor %}
 </tbody>

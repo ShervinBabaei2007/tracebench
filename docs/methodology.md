@@ -64,10 +64,12 @@ The runner applies test-pass to every py-errors-v1 task (all are Python code tas
 
 Run on 2026-12-21 against py-errors-v1 (32 tasks), harness 0.1.0, Level 1 isolation, 1 run per task:
 
-| Tool | Passed | Pass rate |
+| Tool | Passed | Pass rate (95% Wilson interval) |
 |---|---|---|
-| baseline (no-tool control) | 0/32 | 0.0% |
-| traceback (deterministic stand-in) | 4/32 | 12.5% |
+| baseline (no-tool control) | 0/32 | 0.0% [0.0%-10.7%] |
+| traceback (deterministic stand-in) | 4/32 | 12.5% [5.0%-28.1%] |
+
+Every published number carries a 95% Wilson score interval, computed in one place (`tracebench/stats.py`) and never reimplemented inline. Intervals appear in the HTML reports, the CLI summary, the README, and the leaderboard.
 
 **The traceback numbers describe a stand-in, not the real tool.** The real Traceback tool was unavailable offline, so the Phase 1 `traceback` adapter is a clearly-labeled deterministic local stand-in: it adds missing stdlib imports for modules the code references, which is why only the `import` class passes. The adapter delegates to an external command when `TRACEBENCH_TRACEBACK_CMD` is configured; real-tool numbers will be published when the tool is available. No number in this project is picked from a lucky run, and no failure is dropped from a report.
 

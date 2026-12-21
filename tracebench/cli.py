@@ -11,6 +11,7 @@ from tracebench.dataset import DatasetError, list_dataset_versions, load_dataset
 from tracebench.report import build_report, render_html_report, write_json_report
 from tracebench.runner import run_dataset
 from tracebench.scorers.deterministic import test_pass
+from tracebench.stats import format_rate_with_interval
 
 DATASETS_ROOT = Path("datasets")
 
@@ -101,9 +102,9 @@ def _cmd_run(args):
     html_path.write_text(render_html_report(report, dataset, tool_note), encoding="utf-8")
 
     passed = sum(1 for result in results if result.passed)
-    rate = passed / len(results)
+    total = len(results)
     print(f"Reports written: {json_path} and {html_path}")
-    print(f"Pass rate: {passed}/{len(results)} tasks ({rate:.1%}).")
+    print(f"Pass rate: {passed}/{total} tasks ({format_rate_with_interval(passed, total)}).")
     return 0
 
 

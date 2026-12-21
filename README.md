@@ -2,7 +2,7 @@
 
 TraceBench measures whether AI developer tools actually fix broken code, using deterministic task-level scoring on versioned, curated datasets.
 
-Phase 1 dogfood (2026-12-21, py-errors-v1, 32 tasks, Level 1 isolation): the no-tool baseline passed 0/32 (0.0%); the Traceback stand-in passed 4/32 (12.5%). The real Traceback tool was unavailable offline, so the traceback numbers describe a deterministic local stand-in, not the real tool.
+Phase 1 dogfood (2026-12-21, py-errors-v1, 32 tasks, Level 1 isolation): the no-tool baseline passed 0/32, 0.0% [0.0%-10.7%]; the Traceback stand-in passed 4/32, 12.5% [5.0%-28.1%]. The real Traceback tool was unavailable offline, so the traceback numbers describe a deterministic local stand-in, not the real tool. Every published number carries a 95% Wilson score interval.
 
 Status: under construction (Phase 1). No published release results yet.
 
@@ -20,7 +20,7 @@ make validate-dataset
 tracebench run --tool baseline --dataset py-errors-v1
 ```
 
-The run writes `reports/baseline-py-errors-v1.json` and `.html`, and ends with `Pass rate: 0/32 tasks (0.0%).`
+The run writes `reports/baseline-py-errors-v1.json` and `.html`, and ends with `Pass rate: 0/32 tasks (0.0% [0.0%-10.7%]).`
 
 ## What it measures
 

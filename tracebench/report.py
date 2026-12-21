@@ -9,6 +9,7 @@ from jinja2 import Environment, FileSystemLoader
 
 from tracebench import __version__, safety
 from tracebench.models import Dataset, Report
+from tracebench.stats import format_rate_with_interval
 
 
 def _class_counts(dataset, results):
@@ -57,12 +58,21 @@ def render_html_report(report, dataset, tool_note=""):
     env = Environment(loader=FileSystemLoader(template_dir), autoescape=True)
     template = env.get_template("report.html.j2")
     overall_passed = sum(1 for result in report.results if result.passed)
-    overall_rate = overall_passed / len(report.results) if report.results else 0.0
+    overall_total = len(report.results)
+    class_stats = _class_counts(dataset, report.results)
+    class_rows = [
+        (
+            cls,
+            class_stats[cls],
+            format_rate_with_interval(class_stats[cls]["passed"], class_stats[cls]["total"]),
+        )
+        for cls in sorted(class_stats)
+    ]
     return template.render(
         report=report,
         classes_by_task=classes_by_task,
-        class_stats=_class_counts(dataset, report.results),
+        class_rows=class_rows,
         overall_passed=overall_passed,
-        overall_rate=overall_rate,
+        overall_display=format_rate_with_interval(overall_passed, overall_total),
         tool_note=tool_note,
     )
