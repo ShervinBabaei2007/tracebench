@@ -158,16 +158,19 @@ def load_reports(reports_dir):
 
 
 def leaderboard_entries(reports):
-    """Build leaderboard rows with Wilson intervals; stand-ins are labeled."""
+    """Build leaderboard rows with Wilson intervals and honest adapter labels."""
     entries = []
     for payload in reports:
         results = payload["results"]
         total = len(results)
         passed = sum(1 for result in results if result["passed"])
         adapter_cls = ADAPTERS.get(payload["tool"])
-        stand_in = adapter_cls is not None and bool(adapter_cls.stand_in_note)
-        tool_label = f"{payload['tool']} (stand-in)" if stand_in else payload["tool"]
-        note = adapter_cls.stand_in_note if stand_in else ""
+        if adapter_cls is not None:
+            tool_label = payload["tool"] + adapter_cls.label
+            note = adapter_cls.note
+        else:
+            tool_label = payload["tool"]
+            note = ""
         entries.append({
             "tool_label": tool_label,
             "dataset": payload["dataset_version"],

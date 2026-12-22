@@ -36,7 +36,8 @@ class TracebackAdapter(ToolAdapter):
     """Deterministic stand-in; the real Traceback tool was unavailable offline."""
 
     name = "traceback"
-    stand_in_note = STAND_IN_NOTE
+    label = " (stand-in)"
+    note = STAND_IN_NOTE
 
     def solve(self, task: Task) -> str:
         """Return the tool's proposed fix for the task."""

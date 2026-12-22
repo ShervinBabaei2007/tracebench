@@ -2,11 +2,13 @@
 
 from tracebench.adapters.baseline import BaselineAdapter
 from tracebench.adapters.claude import ClaudeAdapter
+from tracebench.adapters.rulefix import RulefixAdapter
 from tracebench.adapters.traceback import TracebackAdapter
 
 ADAPTERS = {
     "baseline": BaselineAdapter,
     "claude": ClaudeAdapter,
+    "rulefix": RulefixAdapter,
     "traceback": TracebackAdapter,
 }
 

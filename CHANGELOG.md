@@ -20,7 +20,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Output truncation flag (`Result.truncated`) surfaced in JSON and HTML reports.
 - Run variance (median and range per task) shown for multi-run reports.
 - Judge calibration tooling (`tracebench/calibration.py`): Cohen's κ, shared score binning, and a calibration summary — ready for use once a local judge model and 50+ human ratings exist.
-- Claude Code adapter (`claude`): registered and stub-tested; a real cloud AI tool. Evaluation runs are pending owner approval for API cost, so it is not on the leaderboard yet.
+- Claude Code adapter (`claude`): registered and stub-tested; a real cloud AI tool that needs a paid Claude login the owner does not have, so it stays off the leaderboard until access exists.
+- rulefix adapter: a deterministic, clearly-labeled rule-based auto-fixer (missing colons + missing stdlib imports) — a non-AI comparison tool. Adapter labeling was generalized so the leaderboard labels each tool honestly from its registry.
 - Release tooling pinned in dev extras (`build`, `twine`); `python -m build` + `twine check` pass on 0.1.0 artifacts.
 
 ## [0.1.0] - 2026-12-21

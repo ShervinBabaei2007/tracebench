@@ -9,6 +9,7 @@ from tracebench.adapters import claude as claude_adapter
 from tracebench.adapters.base import ToolAdapter
 from tracebench.adapters.baseline import BaselineAdapter
 from tracebench.adapters.claude import ClaudeAdapter, _extract_code
+from tracebench.adapters.rulefix import RulefixAdapter
 from tracebench.adapters.traceback import TracebackAdapter
 from tracebench.models import Task
 
@@ -28,8 +29,8 @@ def make_task(broken_code="def f():\n    return 0\n"):
 
 
 def test_registry_lists_all_adapters():
-    assert available_adapter_names() == ["baseline", "claude", "traceback"]
-    assert set(ADAPTERS) == {"baseline", "claude", "traceback"}
+    assert available_adapter_names() == ["baseline", "claude", "rulefix", "traceback"]
+    assert set(ADAPTERS) == {"baseline", "claude", "rulefix", "traceback"}
 
 
 def test_base_adapter_solve_raises():
@@ -54,8 +55,9 @@ def test_traceback_stand_in_leaves_imported_code_unchanged():
     assert TracebackAdapter().solve(make_task(broken_code=code)) == code
 
 
-def test_traceback_stand_in_note_labels_results():
-    assert "stand-in" in TracebackAdapter.stand_in_note
+def test_traceback_note_labels_results():
+    assert "stand-in" in TracebackAdapter.note
+    assert TracebackAdapter.label == " (stand-in)"
 
 
 def test_traceback_delegates_to_configured_command(monkeypatch):
@@ -95,3 +97,25 @@ def test_claude_solve_raises_when_cli_missing(monkeypatch):
     monkeypatch.setattr(claude_adapter.shutil, "which", lambda name: None)
     with pytest.raises(RuntimeError):
         ClaudeAdapter().solve(make_task())
+
+
+def test_rulefix_adds_missing_colon():
+    broken = "def area(width, height)\n    return width * height\n"
+    fixed = RulefixAdapter().solve(make_task(broken_code=broken))
+    assert "def area(width, height):" in fixed
+
+
+def test_rulefix_adds_missing_import():
+    broken = "def circle_area(radius):\n    return math.pi * radius ** 2\n"
+    fixed = RulefixAdapter().solve(make_task(broken_code=broken))
+    assert fixed.startswith("import math\n")
+
+
+def test_rulefix_leaves_complete_code_unchanged():
+    code = "def f():\n    return 0\n"
+    assert RulefixAdapter().solve(make_task(broken_code=code)) == code
+
+
+def test_rulefix_is_labeled_deterministic():
+    assert RulefixAdapter.label == " (deterministic)"
+    assert "not an AI tool" in RulefixAdapter.note

@@ -198,7 +198,7 @@ def _cmd_run(args):
     json_path = report_dir / f"{stem}.json"
     html_path = report_dir / f"{stem}.html"
     write_json_report(report, json_path)
-    tool_note = getattr(adapter, "stand_in_note", "")
+    tool_note = getattr(adapter, "note", "")
     html_text = render_html_report(report, dataset, tool_note)
     run_id, manifest_text = _build_manifest(
         args, dataset, adapter, started_at, finished_at, len(results)
