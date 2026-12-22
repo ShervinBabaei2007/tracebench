@@ -38,6 +38,16 @@ Each task pairs broken Python code with a hidden test that fails on the broken c
 
 - [Methodology](docs/methodology.md) — task selection, ground-truth verification, scorer definitions, isolation limits, reproduction commands.
 
+## Releasing and token security
+
+To publish a release: bump the version in `pyproject.toml` and `tracebench/__init__.py`, add a `CHANGELOG.md` entry, then run `python -m build`, `twine check dist/*`, and `twine upload dist/*` (username `__token__`, password = your PyPI token), then `git tag` the release.
+
+Token hygiene:
+
+- Keep PyPI tokens in a password manager or environment variable — never in code, fixtures, reports, commits, or chat logs.
+- Revoke any token that was exposed (for example, pasted into a chat): PyPI → Account settings → API tokens → Revoke. Revoking never affects packages you already published.
+- For CI releases, prefer Trusted Publishing (GitHub Actions + OIDC): no token is created, stored, or pasted, so nothing can leak.
+
 ## License
 
 Code: MIT (see `LICENSE`). Dataset content: CC BY 4.0.
