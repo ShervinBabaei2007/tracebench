@@ -19,6 +19,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - 2 GB per-run disk check across JSON, HTML, and manifest artifacts (checked before writing).
 - Output truncation flag (`Result.truncated`) surfaced in JSON and HTML reports.
 - Run variance (median and range per task) shown for multi-run reports.
+- Judge calibration tooling (`tracebench/calibration.py`): Cohen's κ, shared score binning, and a calibration summary — ready for use once a local judge model and 50+ human ratings exist.
 - Release tooling pinned in dev extras (`build`, `twine`); `python -m build` + `twine check` pass on 0.1.0 artifacts.
 
 ## [0.1.0] - 2026-12-21
