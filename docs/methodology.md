@@ -76,25 +76,28 @@ The runner applies test-pass to every py-errors-v1 task (all are Python code tas
 
 ## Dogfood results (Phase 1)
 
-Run on 2026-12-21 against py-errors-v1 (32 tasks), harness 0.1.0, Level 1 isolation, 1 run per task:
+Run on 2026-12-22 against py-errors-v1 (32 tasks), harness 0.1.0, Level 1 isolation, 1 run per task:
 
 | Tool | Passed | Pass rate (95% Wilson interval) |
 |---|---|---|
 | baseline (no-tool control) | 0/32 | 0.0% [0.0%-10.7%] |
 | traceback (deterministic stand-in) | 4/32 | 12.5% [5.0%-28.1%] |
+| rulefix (deterministic rule-based, not AI) | 5/32 | 15.6% [6.9%-31.8%] |
 
 Every published number carries a 95% Wilson score interval, computed in one place (`tracebench/stats.py`) and never reimplemented inline. Intervals appear in the HTML reports, the CLI summary, the README, and the leaderboard.
 
 **The traceback numbers describe a stand-in, not the real tool.** The real Traceback tool was unavailable offline, so the Phase 1 `traceback` adapter is a clearly-labeled deterministic local stand-in: it adds missing stdlib imports for modules the code references, which is why only the `import` class passes. The adapter delegates to an external command when `TRACEBENCH_TRACEBACK_CMD` is configured; real-tool numbers will be published when the tool is available. No number in this project is picked from a lucky run, and no failure is dropped from a report.
 
-Example reports (JSON + HTML) live in `docs/examples/`. The `reports/` directory stays gitignored because reports are run artifacts; committing the two examples under `docs/examples/` and linking them from the README satisfied the acceptance requirement without changing `.gitignore`.
+**rulefix is a deterministic rule-based tool, not an AI tool.** It applies two generic auto-fix rules — add a missing colon to compound-statement header lines, and add missing stdlib imports — which is why it passes the `import` class plus one `syntax` task. Its score reflects those rules only, and the leaderboard labels it `(deterministic)`.
+
+Example reports (JSON + HTML) live in `docs/examples/`. The `reports/` directory stays gitignored because reports are run artifacts; committing the tool examples under `docs/examples/` and linking them from the README satisfied the acceptance requirement without changing `.gitignore`.
 
 ## Leaderboard (Phase 4)
 
 - `tracebench report --html leaderboard.html` generates a static, self-contained leaderboard from the report JSON files — no server, no database, no JavaScript framework (spec §24 governs; it supersedes the "(React)" mention in §8, decision recorded in CHANGELOG.md).
-- Every rate carries a 95% Wilson interval; the generator refuses malformed or incomplete reports, and stand-in tools are labeled from the adapter registry.
+- Every rate carries a 95% Wilson interval; the generator refuses malformed or incomplete reports, and each tool is labeled honestly from the adapter registry (e.g. `(stand-in)`, `(deterministic)`).
 - Accessibility and performance budgets met: semantic tables with captions and scoped headers, `lang` attribute, zero external requests, page far below the 200 KB budget.
-- Pending: comparing ≥3 tools needs more real tools — tool selection is an owner decision (spec §18).
+- The leaderboard compares three labeled tools (baseline, traceback stand-in, rulefix). Comparing *real AI tools* still needs tool access — the owner has no paid Claude and the copilot CLI is not installed — so that stays pending (tool selection is an owner decision, spec §18).
 
 ## Reproducing numbers
 

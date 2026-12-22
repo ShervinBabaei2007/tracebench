@@ -2,7 +2,7 @@
 
 TraceBench measures whether AI developer tools actually fix broken code, using deterministic task-level scoring on versioned, curated datasets.
 
-Phase 1 dogfood (2026-12-21, py-errors-v1, 32 tasks, Level 1 isolation): the no-tool baseline passed 0/32, 0.0% [0.0%-10.7%]; the Traceback stand-in passed 4/32, 12.5% [5.0%-28.1%]. The real Traceback tool was unavailable offline, so the traceback numbers describe a deterministic local stand-in, not the real tool. Every published number carries a 95% Wilson score interval.
+Phase 1 dogfood (2026-12-22, py-errors-v1, 32 tasks, Level 1 isolation) compares three honestly-labeled tools: the no-tool baseline passed 0/32 (0.0% [0.0%-10.7%]); the Traceback stand-in passed 4/32 (12.5% [5.0%-28.1%]); and the deterministic rule-based tool rulefix passed 5/32 (15.6% [6.9%-31.8%]). The real Traceback tool was unavailable offline, so its numbers describe a stand-in; rulefix is deterministic by design, not an AI tool. Every published number carries a 95% Wilson score interval.
 
 Status: under construction (Phase 1). No published release results yet.
 
@@ -32,7 +32,7 @@ Each task pairs broken Python code with a hidden test that fails on the broken c
 
 ## Example reports
 
-- [baseline (no-tool control)](docs/examples/baseline-py-errors-v1.html) · [traceback stand-in](docs/examples/traceback-py-errors-v1.html) · [leaderboard](docs/examples/leaderboard.html) — JSON alongside each report; regenerate the leaderboard with `tracebench report --html leaderboard.html`.
+- [baseline (no-tool control)](docs/examples/baseline-py-errors-v1.html) · [traceback stand-in](docs/examples/traceback-py-errors-v1.html) · [rulefix (deterministic)](docs/examples/rulefix-py-errors-v1.html) · [leaderboard](docs/examples/leaderboard.html) — JSON alongside each report; regenerate the leaderboard with `tracebench report --html leaderboard.html`.
 
 ## Docs
 

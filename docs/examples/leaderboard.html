@@ -19,7 +19,7 @@ th { background: #f0f0f0; }
 <body>
 <h1>TraceBench leaderboard</h1>
 <p class="meta">
-Generated from 2 report file(s). Every rate carries a
+Generated from 3 report file(s). Every rate carries a
 95% Wilson score interval; stand-in tools are labeled as such. Numbers on
 this page come only from real runs.
 </p>
@@ -39,11 +39,21 @@ this page come only from real runs.
 <tbody>
 
 <tr>
+<td>rulefix (deterministic)</td>
+<td>py-errors-v1</td>
+<td>5/32</td>
+<td>15.6% [6.9%-31.8%]</td>
+<td>2026-12-22T02:27:58+00:00</td>
+<td>level-1</td>
+<td>rulefix is a deterministic rule-based auto-fixer (missing colons and missing stdlib imports); it is not an AI tool, so its score reflects those rules only.</td>
+</tr>
+
+<tr>
 <td>traceback (stand-in)</td>
 <td>py-errors-v1</td>
 <td>4/32</td>
 <td>12.5% [5.0%-28.1%]</td>
-<td>2026-12-22T01:08:18+00:00</td>
+<td>2026-12-22T02:27:52+00:00</td>
 <td>level-1</td>
 <td>The traceback adapter ran as a deterministic local stand-in: the real Traceback tool was unavailable offline, so these numbers describe the stand-in, not the real tool.</td>
 </tr>
@@ -53,7 +63,7 @@ this page come only from real runs.
 <td>py-errors-v1</td>
 <td>0/32</td>
 <td>0.0% [0.0%-10.7%]</td>
-<td>2026-12-22T01:08:12+00:00</td>
+<td>2026-12-22T02:27:46+00:00</td>
 <td>level-1</td>
 <td>—</td>
 </tr>
