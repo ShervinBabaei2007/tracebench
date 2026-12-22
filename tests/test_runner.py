@@ -2,6 +2,7 @@
 
 from functools import partial
 
+from tracebench import safety
 from tracebench.models import Dataset, Task
 from tracebench.runner import run_dataset
 from tracebench.scorers import deterministic
@@ -130,3 +131,14 @@ def test_runs_repeats_each_task_consecutively(tmp_path):
         "py-0001", "py-0001", "py-0002", "py-0002",
     ]
     assert all(result.passed for result in results)
+
+
+def test_truncated_flag_set_when_output_exceeds_cap(tmp_path):
+    dataset = build_fixture(tmp_path)
+    huge = "x = 1\n" * (safety.MAX_OUTPUT_CHARS // 6 + 10)
+    adapter = StubAdapter({"py-0001": huge, "py-0002": FIXED})
+    scorer = partial(deterministic.test_pass, dataset_root=tmp_path)
+    results = run_dataset(dataset, adapter, scorer)
+    assert results[0].truncated is True
+    assert len(results[0].output_excerpt) == 500
+    assert results[1].truncated is False

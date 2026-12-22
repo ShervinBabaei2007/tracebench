@@ -31,6 +31,7 @@ class Result:
     seconds: float
     output_excerpt: str     # First 500 chars of the tool's answer (truncated)
     error: str = ""         # Set if the run itself failed
+    truncated: bool = False # True when full output exceeded the 1 MB cap
 
 
 @dataclass

@@ -16,7 +16,9 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Multiple runs per task (`--runs`, minimum 1) with every run's score stored in the report.
 - `--isolation 2` container isolation (network off, memory-capped, read-only work mount) with `docker/Dockerfile.runner`.
 - Run manifests (`runs/<id>/manifest.json`, gitignored) capturing every run's conditions.
-- 2 GB per-run report disk-limit check.
+- 2 GB per-run disk check across JSON, HTML, and manifest artifacts (checked before writing).
+- Output truncation flag (`Result.truncated`) surfaced in JSON and HTML reports.
+- Run variance (median and range per task) shown for multi-run reports.
 - Release tooling pinned in dev extras (`build`, `twine`); `python -m build` + `twine check` pass on 0.1.0 artifacts.
 
 ## [0.1.0] - 2026-12-21

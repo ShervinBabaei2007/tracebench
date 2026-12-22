@@ -94,11 +94,43 @@ Task failures are data, not harness errors; every failure is listed below.
 </td>
 <td>{{ result.scorer_name or "—" }}</td>
 <td>{{ result.seconds }}</td>
-<td>{% if result.output_excerpt %}<pre>{{ result.output_excerpt }}</pre>{% else %}&mdash;{% endif %}</td>
+<td>
+{%- if result.output_excerpt %}<pre>{{ result.output_excerpt }}</pre>{% else %}&mdash;{% endif -%}
+{%- if result.truncated %} <span class="meta">(full output truncated at 1 MB)</span>{% endif -%}
+</td>
 </tr>
 {% endfor %}
 </tbody>
 </table>
+
+{% if run_variance %}
+<h2>Run variance (median and range per task)</h2>
+<p>
+Each task ran {{ report.runs_per_task }} time(s). The spread across runs is shown
+because hiding the spread is forbidden.
+</p>
+<table>
+<caption>Median and range of scores per task</caption>
+<thead>
+<tr>
+<th scope="col">Task</th>
+<th scope="col">Runs</th>
+<th scope="col">Median</th>
+<th scope="col">Range</th>
+</tr>
+</thead>
+<tbody>
+{% for row in run_variance %}
+<tr>
+<td>{{ row.task_id }}</td>
+<td>{{ row.runs }}</td>
+<td>{{ "%.2f"|format(row.median) }}</td>
+<td>{{ "%.2f"|format(row.low) }} &ndash; {{ "%.2f"|format(row.high) }}</td>
+</tr>
+{% endfor %}
+</tbody>
+</table>
+{% endif %}
 
 <h2>Failures</h2>
 {% set failures = report.results | rejectattr("passed") | list %}

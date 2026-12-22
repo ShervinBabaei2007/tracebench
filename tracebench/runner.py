@@ -28,7 +28,7 @@ def _run_task(task, adapter, scorer):
     started = time.monotonic()
     name = scorer_name(scorer)
 
-    def record(output, score, passed, error, scorer_used):
+    def record(output, score, passed, error, scorer_used, truncated=False):
         """Build this task's Result from the shared run state."""
         return Result(
             task_id=task.task_id,
@@ -39,6 +39,7 @@ def _run_task(task, adapter, scorer):
             seconds=round(time.monotonic() - started, 3),
             output_excerpt=output[:EXCERPT_LIMIT],
             error=error,
+            truncated=truncated,
         )
 
     try:
@@ -46,11 +47,15 @@ def _run_task(task, adapter, scorer):
     except Exception as exc:
         reason = f"adapter crashed: {type(exc).__name__}: {str(exc)[:200]}"
         return record("", 0.0, False, reason, False)
+    # Cap the tool's answer at the per-task output limit so untrusted tools
+    # cannot flood the report; record whether the cap cut anything off.
+    truncated = len(output) > safety.MAX_OUTPUT_CHARS
+    output = output[:safety.MAX_OUTPUT_CHARS]
     try:
         score = scorer(task, output)
     except Exception as exc:
-        return record(output, 0.0, False, _scorer_failure(exc), True)
-    return record(output, score, score >= 1.0, "", True)
+        return record(output, 0.0, False, _scorer_failure(exc), True, truncated)
+    return record(output, score, score >= 1.0, "", True, truncated)
 
 
 def _print_progress(position, total, task, result):

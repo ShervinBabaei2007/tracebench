@@ -6,9 +6,17 @@ import pytest
 
 from tracebench import __version__
 from tracebench.models import Dataset, Result, Task
-from tracebench.report import build_report, pass_rates_by_class, render_html_report
-from tracebench.report import leaderboard_entries, load_reports, render_leaderboard_html
-from tracebench.report import ReportError, write_json_report
+from tracebench.report import (
+    ReportError,
+    build_report,
+    leaderboard_entries,
+    load_reports,
+    measure_run_disk,
+    pass_rates_by_class,
+    render_html_report,
+    render_leaderboard_html,
+    write_json_report,
+)
 
 EXPECTED_KEY_ORDER = [
     "dataset_version",
@@ -191,3 +199,48 @@ def test_write_json_report_enforces_disk_limit(tmp_path, monkeypatch):
     report = build_report(dataset, "stub", results)
     with pytest.raises(ReportError, match="disk limit"):
         write_json_report(report, tmp_path / "big.json")
+
+
+def test_measure_run_disk_sums_file_sizes(tmp_path):
+    first = tmp_path / "a.txt"
+    first.write_text("abc")
+    second = tmp_path / "b.txt"
+    second.write_text("de")
+    missing = tmp_path / "missing.txt"
+    assert measure_run_disk([first, second, missing]) == 5
+
+
+def test_html_shows_truncated_marker():
+    dataset, results = make_dataset_and_results()
+    results[0].truncated = True
+    report = build_report(dataset, "stub", results)
+    html = render_html_report(report, dataset)
+    assert "truncated at 1 MB" in html
+
+
+def test_run_variance_section_appears_for_multi_run_reports():
+    task = Task(task_id="py-0001", language="python", error_class="logic",
+                prompt="p", broken_code="b",
+                hidden_test_path="hidden-tests/task-0001/test_fix.py",
+                max_seconds=30, notes="")
+    dataset = Dataset(version="fixture-v1", tasks=[task])
+    results = [
+        Result(task_id="py-0001", tool="stub", passed=True, score=1.0,
+               scorer_name="test_pass", seconds=0.1, output_excerpt=""),
+        Result(task_id="py-0001", tool="stub", passed=False, score=0.0,
+               scorer_name="test_pass", seconds=0.1, output_excerpt=""),
+        Result(task_id="py-0001", tool="stub", passed=True, score=1.0,
+               scorer_name="test_pass", seconds=0.1, output_excerpt=""),
+    ]
+    report = build_report(dataset, "stub", results, runs_per_task=3)
+    html = render_html_report(report, dataset)
+    assert "Run variance" in html
+    assert "1.00" in html
+    assert "0.00" in html
+
+
+def test_run_variance_hidden_for_single_run_reports():
+    dataset, results = make_dataset_and_results()
+    report = build_report(dataset, "stub", results)
+    html = render_html_report(report, dataset)
+    assert "Run variance" not in html

@@ -4,6 +4,7 @@ import json
 from dataclasses import asdict
 from datetime import datetime, timezone
 from pathlib import Path
+from statistics import median
 
 from jinja2 import Environment, FileSystemLoader
 
@@ -53,6 +54,34 @@ def pass_rates_by_class(dataset, results):
     }
 
 
+def _run_variance(results):
+    """Return per-task median and score range across repeated runs."""
+    scores_by_task = {}
+    for result in results:
+        scores_by_task.setdefault(result.task_id, []).append(result.score)
+    variance = []
+    for task_id in sorted(scores_by_task):
+        scores = scores_by_task[task_id]
+        variance.append({
+            "task_id": task_id,
+            "runs": len(scores),
+            "median": median(scores),
+            "low": min(scores),
+            "high": max(scores),
+        })
+    return variance
+
+
+def measure_run_disk(paths):
+    """Return the total on-disk size of the given artifact files in bytes."""
+    total = 0
+    for path in paths:
+        candidate = Path(path)
+        if candidate.is_file():
+            total += candidate.stat().st_size
+    return total
+
+
 def build_report(dataset, tool, results, runs_per_task=1, isolation_level="level-1"):
     """Assemble a Report from a dataset, tool name, and run results."""
     return Report(
@@ -96,12 +125,14 @@ def render_html_report(report, dataset, tool_note=""):
         )
         for cls in sorted(class_stats)
     ]
+    run_variance = _run_variance(report.results) if report.runs_per_task > 1 else []
     return template.render(
         report=report,
         classes_by_task=classes_by_task,
         class_rows=class_rows,
         overall_passed=overall_passed,
         overall_display=format_rate_with_interval(overall_passed, overall_total),
+        run_variance=run_variance,
         tool_note=tool_note,
     )
 

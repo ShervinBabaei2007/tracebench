@@ -12,10 +12,12 @@ from tracebench import __version__, safety
 from tracebench.adapters import ADAPTERS, available_adapter_names
 from tracebench.dataset import DatasetError, list_dataset_versions, load_dataset
 from tracebench.report import (
+    REPORT_DISK_LIMIT_BYTES,
     ReportError,
     build_report,
     leaderboard_entries,
     load_reports,
+    measure_run_disk,
     render_html_report,
     render_leaderboard_html,
     write_json_report,
@@ -151,8 +153,8 @@ def _validate_run_args(args):
     return None
 
 
-def _write_manifest(args, dataset, adapter, started_at, finished_at, tasks_run):
-    """Write runs/<id>/manifest.json capturing this run's conditions."""
+def _build_manifest(args, dataset, adapter, started_at, finished_at, tasks_run):
+    """Return (run_id, manifest_text) capturing this run's conditions."""
     run_id = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
     manifest = {
         "run_id": run_id,
@@ -169,12 +171,7 @@ def _write_manifest(args, dataset, adapter, started_at, finished_at, tasks_run):
         "platform": sys.platform,
         "tasks_run": tasks_run,
     }
-    manifest_dir = Path("runs") / run_id
-    manifest_dir.mkdir(parents=True, exist_ok=True)
-    (manifest_dir / "manifest.json").write_text(
-        json.dumps(manifest, indent=2) + "\n", encoding="utf-8"
-    )
-    return run_id
+    return run_id, json.dumps(manifest, indent=2) + "\n"
 
 
 def _cmd_run(args):
@@ -202,8 +199,24 @@ def _cmd_run(args):
     html_path = report_dir / f"{stem}.html"
     write_json_report(report, json_path)
     tool_note = getattr(adapter, "stand_in_note", "")
-    html_path.write_text(render_html_report(report, dataset, tool_note), encoding="utf-8")
-    run_id = _write_manifest(args, dataset, adapter, started_at, finished_at, len(results))
+    html_text = render_html_report(report, dataset, tool_note)
+    run_id, manifest_text = _build_manifest(
+        args, dataset, adapter, started_at, finished_at, len(results)
+    )
+    projected = (
+        measure_run_disk([json_path])
+        + len(html_text.encode("utf-8"))
+        + len(manifest_text.encode("utf-8"))
+    )
+    if projected > REPORT_DISK_LIMIT_BYTES:
+        raise ReportError(
+            f"Run artifacts would use {projected} bytes, exceeding the "
+            f"{REPORT_DISK_LIMIT_BYTES}-byte per-run disk limit; stop and free space."
+        )
+    html_path.write_text(html_text, encoding="utf-8")
+    manifest_dir = Path("runs") / run_id
+    manifest_dir.mkdir(parents=True, exist_ok=True)
+    (manifest_dir / "manifest.json").write_text(manifest_text, encoding="utf-8")
 
     passed = sum(1 for result in results if result.passed)
     total = len(results)
