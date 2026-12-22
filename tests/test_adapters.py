@@ -1,10 +1,14 @@
 """Tests for the tool adapters."""
 
+import subprocess
+
 import pytest
 
 from tracebench.adapters import ADAPTERS, available_adapter_names
+from tracebench.adapters import claude as claude_adapter
 from tracebench.adapters.base import ToolAdapter
 from tracebench.adapters.baseline import BaselineAdapter
+from tracebench.adapters.claude import ClaudeAdapter, _extract_code
 from tracebench.adapters.traceback import TracebackAdapter
 from tracebench.models import Task
 
@@ -23,9 +27,9 @@ def make_task(broken_code="def f():\n    return 0\n"):
     )
 
 
-def test_registry_lists_both_adapters():
-    assert available_adapter_names() == ["baseline", "traceback"]
-    assert set(ADAPTERS) == {"baseline", "traceback"}
+def test_registry_lists_all_adapters():
+    assert available_adapter_names() == ["baseline", "claude", "traceback"]
+    assert set(ADAPTERS) == {"baseline", "claude", "traceback"}
 
 
 def test_base_adapter_solve_raises():
@@ -59,3 +63,35 @@ def test_traceback_delegates_to_configured_command(monkeypatch):
     task = make_task()
     output = TracebackAdapter().solve(task)
     assert output == task.prompt + "\n" + task.broken_code
+
+
+def test_extract_code_strips_python_fence():
+    wrapped = "```python\ndef f():\n    return 42\n```\n"
+    assert _extract_code(wrapped) == "def f():\n    return 42\n"
+
+
+def test_extract_code_returns_plain_text_unchanged():
+    plain = "def f():\n    return 42\n"
+    assert _extract_code(plain) == plain
+
+
+def test_claude_solve_returns_code(monkeypatch):
+    monkeypatch.setattr(claude_adapter.shutil, "which", lambda name: "/usr/bin/claude")
+    fake = subprocess.CompletedProcess([], 0, "def f():\n    return 42\n", "")
+    monkeypatch.setattr(claude_adapter.subprocess, "run", lambda *a, **k: fake)
+    task = make_task(broken_code="def f():\n    return 0\n")
+    assert ClaudeAdapter().solve(task) == "def f():\n    return 42\n"
+
+
+def test_claude_solve_raises_on_nonzero_exit(monkeypatch):
+    monkeypatch.setattr(claude_adapter.shutil, "which", lambda name: "/usr/bin/claude")
+    fake = subprocess.CompletedProcess([], 1, "", "auth required")
+    monkeypatch.setattr(claude_adapter.subprocess, "run", lambda *a, **k: fake)
+    with pytest.raises(RuntimeError):
+        ClaudeAdapter().solve(make_task())
+
+
+def test_claude_solve_raises_when_cli_missing(monkeypatch):
+    monkeypatch.setattr(claude_adapter.shutil, "which", lambda name: None)
+    with pytest.raises(RuntimeError):
+        ClaudeAdapter().solve(make_task())
