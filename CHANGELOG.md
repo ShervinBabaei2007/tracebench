@@ -5,7 +5,9 @@ All notable changes to this project are documented in this file.
 The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0.html).
 
-## [Unreleased]
+## [1.0.0] - 2026-12-22
+
+Public release: the full TraceBench harness — validated dataset, deterministic scorers, isolated execution, a three-tool leaderboard, and honest dogfood numbers.
 
 ### Added
 
@@ -21,7 +23,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - Run variance (median and range per task) shown for multi-run reports.
 - Judge calibration tooling (`tracebench/calibration.py`): Cohen's κ, shared score binning, and a calibration summary — ready for use once a local judge model and 50+ human ratings exist.
 - rulefix adapter: a deterministic, clearly-labeled rule-based auto-fixer (missing colons + missing stdlib imports) — a non-AI comparison tool. Adapter labeling was generalized so the leaderboard labels each tool honestly from its registry.
-- Release tooling pinned in dev extras (`build`, `twine`); `python -m build` + `twine check` pass on 0.1.0 artifacts.
+- Release tooling pinned in dev extras (`build`, `twine`); `python -m build` + `twine check` pass on the 1.0.0 artifacts.
 
 ## [0.1.0] - 2026-12-21
 

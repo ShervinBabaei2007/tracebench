@@ -3,8 +3,8 @@ requires = ["setuptools>=69"]
 build-backend = "setuptools.build_meta"
 
 [project]
-name = "tracebench"
-version = "0.1.0"
+name = "tracebench-eval"
+version = "1.0.0"
 description = "Open benchmark that measures whether AI developer tools actually fix broken code."
 readme = "README.md"
 license = { file = "LICENSE" }
